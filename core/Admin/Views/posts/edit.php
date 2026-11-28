@@ -18,7 +18,7 @@ if ($post && $post['status'] === 'published') {
     <?php endif; ?>
 <?php $this->stop() ?>
 
-<form method="post" action="<?= $post ? '/admin/posts/' . (int) $post['id'] : '/admin/posts' ?>" class="grid gap-6 lg:grid-cols-3">
+<form method="post" action="<?= $post ? '/admin/posts/' . (int) $post['id'] : '/admin/posts' ?>" enctype="multipart/form-data" class="grid gap-6 lg:grid-cols-3">
     <?= csrf_field() ?>
     <input type="hidden" name="post_type" value="<?= $this->e($postType) ?>">
 

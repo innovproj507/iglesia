@@ -13,5 +13,6 @@
         <a href="/blog" class="font-bold text-brand-600 hover:text-brand-700">← Volver a noticias</a>
     </div>
 </article>
+<?php do_action('front.after_content', $post) ?>
 
 <?php $this->insert('partials/footer', get_defined_vars()) ?>

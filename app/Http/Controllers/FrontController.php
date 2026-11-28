@@ -44,12 +44,15 @@ class FrontController
     {
         $type = 'post';
         $template = $this->themes->resolveArchive($type) ?? '404';
-        $page = (int) $request->input('page', 1);
-        $result = $this->posts->paginate($type, $page, 10, 'published');
+        $page = max(1, (int) $request->input('page', 1));
+        $perPage = 12;
+        $result = $this->posts->paginate($type, $page, $perPage, 'published');
 
         return Response::html($this->view->render($template, array_merge($this->sharedData(), [
             'posts' => $result['items'],
             'page' => $page,
+            'total' => $result['total'],
+            'perPage' => $perPage,
         ])));
     }
 

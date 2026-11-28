@@ -33,5 +33,6 @@ $series = array_map(fn ($s) => $s['name'], $sermon['series'] ?? []);
         <?php endif; ?>
     </div>
 </article>
+<?php do_action('front.after_content', $sermon) ?>
 
 <?php $this->insert('partials/footer', get_defined_vars()) ?>

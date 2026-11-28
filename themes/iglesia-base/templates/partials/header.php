@@ -71,32 +71,32 @@ $documentDescription = apply_filters('document_description', $tagline ?? '', $he
 </div>
 
 <header class="sticky top-0 z-40 bg-white/95 backdrop-blur transition-shadow" :class="scrolled ? 'shadow-md' : 'shadow-sm'">
-    <div class="container-site flex items-center justify-between h-20">
+    <div class="container-site flex items-center justify-between gap-4 h-20 xl:max-w-[1440px]">
         <?php if ($logo): ?>
-        <a href="/" class="flex items-center" aria-label="<?= $this->e($siteTitle ?? 'Inicio') ?>">
+        <a href="/" class="flex shrink-0 items-center" aria-label="<?= $this->e($siteTitle ?? 'Inicio') ?>">
             <img src="<?= $this->e($logo) ?>" alt="<?= $this->e($siteTitle ?? '') ?>" class="h-11 w-auto sm:h-12">
         </a>
         <?php else: ?>
-        <a href="/" class="flex items-center gap-3 group">
+        <a href="/" class="flex shrink-0 items-center gap-3 group">
             <span class="grid place-items-center h-11 w-11 rounded-xl bg-gradient-to-br from-brand-500 to-brand-800 text-white shadow-md group-hover:scale-105 transition">
                 <svg class="h-6 w-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 3v18M6 9h12"/></svg>
             </span>
             <span class="leading-tight">
                 <span class="block text-lg font-extrabold text-brand-800 tracking-tight"><?= $this->e($siteTitle ?? 'Iglesia') ?></span>
                 <?php if (!empty($tagline)): ?>
-                    <span class="hidden xl:block text-xs text-gray-500"><?= $this->e($tagline) ?></span>
+                    <span class="hidden 2xl:block text-xs text-gray-500"><?= $this->e($tagline) ?></span>
                 <?php endif; ?>
             </span>
         </a>
         <?php endif; ?>
 
-        <nav class="hidden lg:flex items-center gap-1" aria-label="Principal">
+        <nav class="hidden xl:flex items-center gap-0.5" aria-label="Principal">
             <?php foreach (($primaryMenuItems ?? []) as $item): ?>
                 <?php $hasChildren = !empty($item['children']); ?>
                 <div class="relative" x-data="{ open: false }" @mouseenter="open = true" @mouseleave="open = false" @keydown.escape="open = false" @focusout="if (!$el.contains($event.relatedTarget)) open = false">
                     <a href="<?= $this->e($item['url'] ?: '#') ?>"
                        <?php if ($hasChildren): ?>@focus="open = true" aria-haspopup="true" :aria-expanded="open"<?php endif; ?>
-                       class="inline-flex items-center gap-1 px-4 py-2 rounded-full text-sm font-semibold text-gray-700 hover:text-brand-600 hover:bg-brand-50 transition">
+                       class="inline-flex items-center gap-0.5 whitespace-nowrap px-2 py-2 rounded-full text-[13px] min-[1440px]:px-3 min-[1440px]:text-sm font-semibold text-gray-700 hover:text-brand-600 hover:bg-brand-50 transition">
                         <?= $this->e($item['label']) ?>
                         <?php if ($hasChildren): ?>
                             <svg class="h-4 w-4 transition" :class="open && 'rotate-180'" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" stroke-linejoin="round" d="m19 9-7 7-7-7"/></svg>
@@ -122,7 +122,7 @@ $documentDescription = apply_filters('document_description', $tagline ?? '', $he
 
         <div class="flex items-center gap-2">
             <button type="button" @click="$store.a11y.toggle()" :aria-pressed="$store.a11y.large"
-                    class="hidden sm:grid place-items-center h-10 w-10 rounded-full text-xs font-bold text-gray-500 hover:bg-brand-50 hover:text-brand-700 transition"
+                    class="hidden sm:grid xl:hidden place-items-center h-10 w-10 rounded-full text-xs font-bold text-gray-500 hover:bg-brand-50 hover:text-brand-700 transition"
                     :class="$store.a11y.large && 'bg-brand-50 text-brand-700'" title="Agrandar texto" aria-label="Agrandar texto">
                 <span>A<span class="text-base">A</span></span>
             </button>
@@ -137,12 +137,12 @@ $documentDescription = apply_filters('document_description', $tagline ?? '', $he
             </a>
             <?php elseif ($whatsappUrl): ?>
             <a href="<?= $this->e($whatsappUrl) ?>" target="_blank" rel="noopener"
-               class="hidden sm:inline-flex items-center gap-2 rounded-full bg-brand-500 px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-brand-500/25 hover:bg-brand-600 transition">
+               class="hidden sm:inline-flex shrink-0 items-center gap-2 rounded-full bg-brand-500 px-5 py-2.5 text-sm font-bold text-white shadow-md shadow-brand-500/25 hover:bg-brand-600 transition xl:px-3" aria-label="Escríbenos por WhatsApp">
                 <?php $this->insert('partials/whatsapp-icon', ['class' => 'h-4 w-4']) ?>
-                Escríbenos
+                <span class="xl:hidden">Escríbenos</span>
             </a>
             <?php endif; ?>
-            <button class="lg:hidden grid place-items-center h-11 w-11 rounded-full hover:bg-brand-50 text-brand-800" @click="mobileOpen = !mobileOpen" :aria-expanded="mobileOpen" aria-label="Menú">
+            <button class="xl:hidden grid place-items-center h-11 w-11 rounded-full hover:bg-brand-50 text-brand-800" @click="mobileOpen = !mobileOpen" :aria-expanded="mobileOpen" aria-label="Menú">
                 <svg x-show="!mobileOpen" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M4 6h16M4 12h16M4 18h16"/></svg>
                 <svg x-show="mobileOpen" x-cloak class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2"><path stroke-linecap="round" d="M6 18 18 6M6 6l12 12"/></svg>
             </button>
@@ -151,7 +151,7 @@ $documentDescription = apply_filters('document_description', $tagline ?? '', $he
 
     <!-- Menú móvil -->
     <nav x-show="mobileOpen" x-cloak x-transition.opacity
-         class="lg:hidden border-t border-gray-100 bg-white max-h-[75vh] overflow-y-auto" aria-label="Móvil">
+         class="xl:hidden border-t border-gray-100 bg-white max-h-[75vh] overflow-y-auto" aria-label="Móvil">
         <div class="container-site py-4 space-y-1">
             <?php foreach (($primaryMenuItems ?? []) as $item): ?>
                 <?php if (!empty($item['children'])): ?>

@@ -28,7 +28,57 @@ class MetropolitanaContentSeeder
         $this->seedMedia($authorId);
         $this->seedOptions();
         $this->seedPages($authorId);
+        $this->seedOldSiteContent($authorId);
         $this->seedMenus();
+    }
+
+    /** Solo páginas, entradas del sitio anterior y menú (no toca ajustes ni medios). */
+    public function runContent(int $authorId): void
+    {
+        $this->seedOldSiteContent($authorId);
+        $this->seedMenus();
+    }
+
+    /**
+     * Contenido real del WordPress anterior (2019–2022), ya limpio de spam.
+     * Lo genera un export de la base vieja en database/seeders/data/sitio-anterior.json.
+     */
+    private function seedOldSiteContent(int $authorId): void
+    {
+        $file = __DIR__ . '/data/sitio-anterior.json';
+
+        if (!is_file($file)) {
+            return;
+        }
+
+        $data = json_decode(file_get_contents($file), true);
+
+        foreach ($data['pages'] as $page) {
+            $this->upsertPage($authorId, $page['slug'], $page['title'], $page['excerpt'], $page['content'], 'page', $page['date']);
+        }
+
+        foreach ($data['posts'] as $post) {
+            $this->upsertPage($authorId, $post['slug'], $post['title'], $post['excerpt'], $post['content'], 'post', $post['date']);
+        }
+
+        // Textos oficiales de Congregación (identidad, fe, principios); reemplazan a los del sitio anterior
+        $file = __DIR__ . '/data/congregacion.json';
+
+        if (is_file($file)) {
+            $congregacion = json_decode(file_get_contents($file), true);
+
+            foreach ($congregacion['pages'] as $page) {
+                $this->upsertPage($authorId, $page['slug'], $page['title'], $page['excerpt'], $page['content'], 'page', $page['date']);
+            }
+
+            // Los principios también alimentan el bloque "Lo que nos define" del inicio
+            if (!empty($congregacion['pillars'])) {
+                $this->options->set('pillars', $congregacion['pillars']);
+            }
+        }
+
+        $this->options->set('blog_title', 'Reuniones y actividades');
+        $this->options->set('blog_subtitle', 'Lo que Dios ha hecho a través de nuestra congregación.');
     }
 
     private function seedMedia(int $authorId): void
@@ -146,7 +196,7 @@ HTML);
 HTML);
     }
 
-    private function upsertPage(int $authorId, string $slug, string $title, string $excerpt, string $content): void
+    private function upsertPage(int $authorId, string $slug, string $title, string $excerpt, string $content, string $type = 'page', ?string $date = null): void
     {
         $data = [
             'title' => $title,
@@ -155,7 +205,7 @@ HTML);
             'status' => 'published',
         ];
 
-        if ($id = $this->connection->get('posts', 'id', ['post_type' => 'page', 'slug' => $slug])) {
+        if ($id = $this->connection->get('posts', 'id', ['post_type' => $type, 'slug' => $slug])) {
             $this->posts->update((int) $id, $data);
 
             return;
@@ -163,36 +213,71 @@ HTML);
 
         $this->posts->create($data + [
             'author_id' => $authorId,
-            'post_type' => 'page',
+            'post_type' => $type,
             'slug' => $slug,
-            'published_at' => date('Y-m-d H:i:s'),
+            'published_at' => $date ? date('Y-m-d H:i:s', strtotime($date)) : date('Y-m-d H:i:s'),
         ]);
     }
 
     private function seedMenus(): void
     {
-        $menus = [
-            'primary' => ['Principal', [
-                ['Inicio', '/'],
-                ['Conócenos', '/conocenos'],
-                ['Horarios', '/#horarios'],
-                ['Contacto', '/contacto'],
+        // [etiqueta, url, hijos]
+        $primary = [
+            ['Congregación', '/congregacion', [
+                ['Nuestra identidad en Cristo', '/nuestra-identidad-en-cristo'],
+                ['Nuestra fe', '/nuestra-fe'],
+                ['Nuestros principios y compromisos', '/nuestros-principios-y-compromisos'],
+                ['Nuestras familias', '/nuestras-familias'],
             ]],
-            'footer' => ['Pie de página', [
-                ['Conócenos', '/conocenos'],
-                ['Horarios', '/#horarios'],
-                ['Contacto', '/contacto'],
+            ['Ministerios', '/ministerios', [
+                ['Educación', '/educacion'],
+                ['Juvenil', '/juvenil'],
+                ['Adoración', '/adoracion'],
+                ['Comunicación', '/comunicacion'],
+                ['Niños', '/ninos'],
+                ['Benevolencia', '/benevolencia'],
+                ['Evangelismo', '/evangelismo'],
+                ['Finanzas', '/finanzas'],
+                ['ECEB', '/eceb'],
             ]],
+            ['Proyectos', '/proyectos', [
+                ['Construcción de edificio', '/construccion-de-edificio'],
+            ]],
+            ['Obras misioneras', '/obras-misioneras', [
+                ['El Copé, Coclé', '/el-cope-cocle'],
+                ['Guacuco, Tortí', '/guacuco-torti'],
+                ['Népono, Purú (Emberá)', '/nepono-puru-embera'],
+                ['Mongara Torro', '/mongara-torro'],
+                ['La Gavilana (Guna Yala)', '/la-gavilana-guna-yala'],
+                ['San Juan de Pequení (Emberá)', '/san-juan-de-pequeni-embera'],
+                ['La Bonga', '/la-bonga'],
+            ]],
+            ['Grupos de crecimiento', '/grupos-de-crecimiento', []],
+            ['Reuniones y actividades', '/blog', []],
+            ['Lectura bíblica', '/lectura-biblica', []],
+            ['Contáctanos', '/contacto', []],
         ];
 
-        foreach ($menus as $location => [$name, $items]) {
+        $footer = [
+            ['Congregación', '/congregacion', []],
+            ['Ministerios', '/ministerios', []],
+            ['Obras misioneras', '/obras-misioneras', []],
+            ['Reuniones y actividades', '/blog', []],
+            ['Contáctanos', '/contacto', []],
+        ];
+
+        foreach (['primary' => ['Principal', $primary], 'footer' => ['Pie de página', $footer]] as $location => [$name, $items]) {
             $menu = $this->menus->findByLocation($location);
             $menuId = $menu ? (int) $menu['id'] : $this->menus->create($name, $location);
 
             $this->connection->delete('menu_items', ['menu_id' => $menuId]);
 
-            foreach ($items as $order => [$label, $url]) {
-                $this->menus->addItem($menuId, $label, $url, null, null, $order);
+            foreach ($items as $order => [$label, $url, $children]) {
+                $parentId = $this->menus->addItem($menuId, $label, $url, null, null, $order);
+
+                foreach ($children as $childOrder => [$childLabel, $childUrl]) {
+                    $this->menus->addItem($menuId, $childLabel, $childUrl, null, $parentId, $childOrder);
+                }
             }
         }
     }

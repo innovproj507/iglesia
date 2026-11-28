@@ -34,7 +34,7 @@ $icons = [
             </div>
             <div class="mt-8 flex flex-wrap gap-4">
                 <a href="#horarios" class="btn-primary">Ver horarios</a>
-                <a href="/conocenos" class="btn-ghost">Conócenos</a>
+                <a href="/congregacion" class="btn-ghost">Conócenos</a>
             </div>
         </div>
 

@@ -52,6 +52,36 @@
         @apply text-3xl sm:text-4xl font-bold text-gray-900 tracking-tight;
     }
 
+    /* Texto del contenido justificado (con separación silábica en español) */
+    .prose p,
+    .prose li {
+        text-align: justify;
+        hyphens: auto;
+    }
+
+    .prose.text-center p {
+        text-align: center;
+        hyphens: manual;
+    }
+
+    /* Presentaciones, mapas y videos incrustados en el contenido */
+    .prose .embed {
+        @apply my-8 aspect-video w-full overflow-hidden rounded-2xl bg-gray-100 shadow-lg ring-1 ring-black/5;
+    }
+
+    .prose .embed iframe {
+        @apply h-full w-full border-0;
+    }
+
+    /* Citas bíblicas al pie de cada punto (Nuestra fe, principios) */
+    .prose p.refs {
+        @apply -mt-2 rounded-xl border-l-4 border-earth-400 bg-earth-50 px-4 py-2.5 text-base text-earth-700;
+    }
+
+    .prose p.refs strong {
+        @apply text-earth-700;
+    }
+
     /* Revelado al hacer scroll (ver app.js) */
     .reveal {
         @apply opacity-0 translate-y-6 transition duration-700 ease-out;

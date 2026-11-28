@@ -1,0 +1,10 @@
+{
+    "slug": "galeria",
+    "name": "Galería de fotos",
+    "version": "1.0.0",
+    "description": "Agrega una galería de fotos a cualquier página, entrada o sermón. Las fotos se suben desde el editor y se muestran en una cuadrícula con visor a pantalla completa.",
+    "author": "Iglesia CMS",
+    "main": "Galeria.php",
+    "namespace": "Plugins\\Galeria\\",
+    "requires": { "php": ">=8.1", "core": ">=1.0.0" }
+}

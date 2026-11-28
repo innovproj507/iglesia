@@ -22,12 +22,13 @@ $router->post('/admin/logout', [AuthController::class, 'logout'], [CsrfMiddlewar
 $router->group('/admin', function (Router $router) {
     $router->get('', [DashboardController::class, 'index']);
 
-    $router->get('/posts', [PostsController::class, 'index']);
-    $router->get('/posts/new', [PostsController::class, 'create']);
-    $router->post('/posts', [PostsController::class, 'store'], [CsrfMiddleware::class]);
-    $router->get('/posts/{id}/edit', [PostsController::class, 'edit']);
-    $router->post('/posts/{id}', [PostsController::class, 'update'], [CsrfMiddleware::class]);
-    $router->post('/posts/{id}/delete', [PostsController::class, 'destroy'], [CsrfMiddleware::class]);
+    $editPosts = [CapabilityMiddleware::class, 'edit_posts'];
+    $router->get('/posts', [PostsController::class, 'index'], [$editPosts]);
+    $router->get('/posts/new', [PostsController::class, 'create'], [$editPosts]);
+    $router->post('/posts', [PostsController::class, 'store'], [CsrfMiddleware::class, $editPosts]);
+    $router->get('/posts/{id}/edit', [PostsController::class, 'edit'], [$editPosts]);
+    $router->post('/posts/{id}', [PostsController::class, 'update'], [CsrfMiddleware::class, $editPosts]);
+    $router->post('/posts/{id}/delete', [PostsController::class, 'destroy'], [CsrfMiddleware::class, $editPosts]);
 
     $router->get('/media', [MediaController::class, 'index'], [[CapabilityMiddleware::class, 'manage_media']]);
     $router->post('/media', [MediaController::class, 'store'], [CsrfMiddleware::class, [CapabilityMiddleware::class, 'manage_media']]);

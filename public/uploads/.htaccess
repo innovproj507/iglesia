@@ -1,0 +1,27 @@
+# Los archivos subidos son solo datos: nunca se ejecutan como código.
+Options -Indexes -ExecCGI
+
+<IfModule mod_php.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php7.c>
+    php_flag engine off
+</IfModule>
+<IfModule mod_php8.c>
+    php_flag engine off
+</IfModule>
+
+# Bloquea cualquier archivo con extensión de script (también "foto.php.jpg" en servidores mal configurados)
+<FilesMatch "(?i)\.(php\d?|phtml|phar|pht|shtml|cgi|pl|py|asp|aspx|jsp|sh|htaccess|svgz?|html?|xhtml|js)(\.|$)">
+    Require all denied
+</FilesMatch>
+
+# Quita cualquier manejador de PHP asociado a esta carpeta (PHP-FPM / CGI)
+<IfModule mod_mime.c>
+    RemoveHandler .php .phtml .php3 .php4 .php5 .php7 .php8 .phar
+    RemoveType .php .phtml .php3 .php4 .php5 .php7 .php8 .phar
+</IfModule>
+
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>

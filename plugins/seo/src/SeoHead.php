@@ -137,7 +137,7 @@ class SeoHead
             $tags[] = '<meta name="msvalidate.01" content="' . $e($code) . '">';
         }
 
-        $tags[] = '<script type="application/ld+json">' . json_encode($this->schema(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) . '</script>';
+        $tags[] = '<script type="application/ld+json">' . json_encode($this->schema(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP) . '</script>';
 
         // Google Analytics 4 (no cuenta las visitas de quienes administran el sitio)
         $gaId = (string) option('seo_ga_id', '');

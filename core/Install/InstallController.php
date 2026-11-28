@@ -32,8 +32,18 @@ class InstallController
         ]));
     }
 
+    /** Defensa en profundidad: Kernel ya bloquea /install*, pero ninguna acción debe correr tras instalar. */
+    private function closed(): ?Response
+    {
+        return app()->isInstalled() ? Response::notFound() : null;
+    }
+
     public function advance(Request $request): Response
     {
+        if ($closed = $this->closed()) {
+            return $closed;
+        }
+
         $step = (string) $request->param('step');
 
         if (in_array($step, ['requirements', 'database', 'migrate', 'admin'], true)) {
@@ -45,6 +55,10 @@ class InstallController
 
     public function testDatabase(Request $request): Response
     {
+        if ($closed = $this->closed()) {
+            return $closed;
+        }
+
         $config = [
             'host' => (string) $request->input('host', '127.0.0.1'),
             'port' => (int) $request->input('port', 3306),
@@ -53,10 +67,24 @@ class InstallController
             'password' => (string) $request->input('password', ''),
         ];
 
+        foreach ($config as $key => $value) {
+            if (is_string($value) && preg_match('/[\x00-\x1F\x7F]/', $value)) {
+                $_SESSION['install_error'] = 'Los datos de conexión no pueden contener saltos de línea ni caracteres de control.';
+
+                return Response::redirect('/install');
+            }
+        }
+
+        if (!preg_match('/^[A-Za-z0-9_]{1,64}$/', $config['database']) || !preg_match('/^[A-Za-z0-9.\-:\[\]]{1,255}$/', $config['host'])) {
+            $_SESSION['install_error'] = 'Revisa el servidor y el nombre de la base de datos (solo letras, números y guion bajo).';
+
+            return Response::redirect('/install');
+        }
+
         try {
             $dsn = "mysql:host={$config['host']};port={$config['port']};charset=utf8mb4";
-            $pdo = new PDO($dsn, $config['username'], $config['password']);
-            $pdo->exec('CREATE DATABASE IF NOT EXISTS `' . str_replace('`', '', $config['database']) . '` CHARACTER SET utf8mb4');
+            $pdo = new PDO($dsn, $config['username'], $config['password'], [PDO::ATTR_TIMEOUT => 5]);
+            $pdo->exec('CREATE DATABASE IF NOT EXISTS `' . $config['database'] . '` CHARACTER SET utf8mb4');
         } catch (PDOException $e) {
             $_SESSION['install_error'] = 'No se pudo conectar: ' . $e->getMessage();
 
@@ -71,6 +99,10 @@ class InstallController
 
     public function migrate(Request $request): Response
     {
+        if ($closed = $this->closed()) {
+            return $closed;
+        }
+
         $config = $_SESSION['install_db'] ?? null;
 
         if (!$config) {
@@ -94,9 +126,22 @@ class InstallController
 
     public function createAdmin(Request $request): Response
     {
+        if ($closed = $this->closed()) {
+            return $closed;
+        }
+
         $config = $_SESSION['install_db'] ?? null;
 
         if (!$config) {
+            return Response::redirect('/install');
+        }
+
+        $email = mb_strtolower(trim((string) $request->input('email', '')));
+        $password = (string) $request->input('password', '');
+
+        if (!filter_var($email, FILTER_VALIDATE_EMAIL) || mb_strlen($password) < 8) {
+            $_SESSION['install_error'] = 'Escribe un correo válido y una contraseña de al menos 8 caracteres.';
+
             return Response::redirect('/install');
         }
 
@@ -107,8 +152,8 @@ class InstallController
         $connection->insert('users', [
             'uuid' => $this->uuid(),
             'name' => (string) $request->input('name', 'Administrador'),
-            'email' => (string) $request->input('email', ''),
-            'password_hash' => password_hash((string) $request->input('password', ''), PASSWORD_BCRYPT),
+            'email' => $email,
+            'password_hash' => password_hash($password, PASSWORD_BCRYPT),
             'role_id' => $roleId,
             'status' => 'active',
             'created_at' => date('Y-m-d H:i:s'),
@@ -124,21 +169,24 @@ class InstallController
 
     private function writeEnvFile(array $dbConfig): void
     {
+        $q = fn ($value): string => '"' . addcslashes((string) $value, "\\\"\$") . '"';
         $appKey = base64_encode(random_bytes(32));
 
-        $env = <<<ENV
-        APP_KEY={$appKey}
-        APP_URL=http://localhost
+        $env = implode("
+", [
+            'APP_KEY=' . $q($appKey),
+            'APP_URL=http://localhost',
+            '',
+            'DB_HOST=' . $q($dbConfig['host']),
+            'DB_PORT=' . (int) $dbConfig['port'],
+            'DB_DATABASE=' . $q($dbConfig['database']),
+            'DB_USERNAME=' . $q($dbConfig['username']),
+            'DB_PASSWORD=' . $q($dbConfig['password']),
+            '',
+        ]);
 
-        DB_HOST={$dbConfig['host']}
-        DB_PORT={$dbConfig['port']}
-        DB_DATABASE={$dbConfig['database']}
-        DB_USERNAME={$dbConfig['username']}
-        DB_PASSWORD={$dbConfig['password']}
-
-        ENV;
-
-        file_put_contents(base_path('.env'), $env);
+        file_put_contents(base_path('.env'), $env, LOCK_EX);
+        @chmod(base_path('.env'), 0600);
     }
 
     private function checkRequirements(): array

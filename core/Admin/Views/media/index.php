@@ -1,6 +1,10 @@
 <?php $this->layout('admin::layout', ['title' => $title, 'currentUser' => $currentUser, 'menuItems' => $menuItems, 'activeMenu' => $activeMenu, 'eyebrow' => 'Biblioteca']) ?>
 <?php $icon = fn (string $name, string $class = 'h-5 w-5') => $this->fetch('admin::partials/icon', ['name' => $name, 'class' => $class]); ?>
 
+<?php if (!empty($uploadError)): ?>
+    <div class="card mb-4 border-l-4 border-rose-500 p-4 text-sm font-semibold text-rose-600"><?= $this->e($uploadError) ?></div>
+<?php endif; ?>
+
 <form method="post" action="/admin/media" enctype="multipart/form-data" class="card mb-6 grid gap-4 p-5 md:grid-cols-[1fr_1fr_auto] md:items-end">
     <?= csrf_field() ?>
     <label class="flex cursor-pointer items-center gap-4 rounded-2xl border-2 border-dashed border-gray-200 px-5 py-4 transition hover:border-brand-400 hover:bg-brand-50/40 dark:border-slate-700 dark:hover:bg-slate-800">

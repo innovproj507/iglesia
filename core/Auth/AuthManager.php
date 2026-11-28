@@ -30,7 +30,6 @@ class AuthManager
     {
         session_regenerate_id(true);
         $_SESSION['user_id'] = $user->id;
-        $_SESSION['user_capabilities'] = $user->capabilities;
         $this->resolvedUser = $user;
 
         $this->connection->update('users', ['last_login_at' => date('Y-m-d H:i:s')], ['id' => $user->id]);
@@ -68,10 +67,8 @@ class AuthManager
             return null;
         }
 
-        $user = $this->hydrate($row);
-        $user->capabilities = $_SESSION['user_capabilities'] ?? $user->capabilities;
-
-        return $this->resolvedUser = $user;
+        // Los permisos se leen siempre de la base de datos: si cambia el rol, aplica de inmediato.
+        return $this->resolvedUser = $this->hydrate($row);
     }
 
     private function hydrate(array $row): User

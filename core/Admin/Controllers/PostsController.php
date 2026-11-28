@@ -8,6 +8,7 @@ use Cms\Content\PostRepository;
 use Cms\Content\PostTypeRegistry;
 use Cms\Http\Request;
 use Cms\Http\Response;
+use Cms\Support\HtmlSanitizer;
 use Cms\Themes\View;
 
 class PostsController extends AdminController
@@ -65,6 +66,10 @@ class PostsController extends AdminController
     {
         $type = (string) $request->input('type', 'post');
 
+        if (!$this->postTypes->get($type)) {
+            return Response::notFound();
+        }
+
         return $this->render('posts/edit', [
             'title' => 'Crear ' . mb_strtolower($this->postTypes->get($type)?->labelSingular ?? $type),
             'postType' => $type,
@@ -81,6 +86,10 @@ class PostsController extends AdminController
             return Response::notFound();
         }
 
+        if (!$this->canEdit($post)) {
+            return $this->forbidden();
+        }
+
         return $this->render('posts/edit', [
             'title' => 'Editar: ' . $post['title'],
             'postType' => $post['post_type'],
@@ -92,16 +101,20 @@ class PostsController extends AdminController
     {
         $type = (string) $request->input('post_type', 'post');
         $title = trim((string) $request->input('title', ''));
-        $status = (string) $request->input('status', 'draft');
+        $status = $this->allowedStatus((string) $request->input('status', 'draft'));
         $user = $this->auth->user();
+
+        if (!$this->postTypes->get($type)) {
+            return Response::notFound();
+        }
 
         $id = $this->posts->create([
             'author_id' => $user->id,
             'post_type' => $type,
             'title' => $title !== '' ? $title : 'Sin título',
             'slug' => $this->slugify($request->input('slug') ?: $title),
-            'content' => $request->input('content', ''),
-            'excerpt' => $request->input('excerpt', ''),
+            'content' => $this->cleanContent((string) $request->input('content', '')),
+            'excerpt' => (string) $request->input('excerpt', ''),
             'status' => $status,
             'published_at' => $status === 'published' ? date('Y-m-d H:i:s') : null,
         ]);
@@ -120,14 +133,18 @@ class PostsController extends AdminController
             return Response::notFound();
         }
 
+        if (!$this->canEdit($post)) {
+            return $this->forbidden();
+        }
+
         $title = trim((string) $request->input('title', ''));
-        $status = (string) $request->input('status', $post['status']);
+        $status = $this->allowedStatus((string) $request->input('status', $post['status']));
 
         $this->posts->update($id, [
             'title' => $title !== '' ? $title : $post['title'],
             'slug' => $this->slugify($request->input('slug') ?: $title),
-            'content' => $request->input('content', ''),
-            'excerpt' => $request->input('excerpt', ''),
+            'content' => $this->cleanContent((string) $request->input('content', '')),
+            'excerpt' => (string) $request->input('excerpt', ''),
             'status' => $status,
             'published_at' => $status === 'published' ? ($post['published_at'] ?? date('Y-m-d H:i:s')) : $post['published_at'],
         ]);
@@ -141,9 +158,56 @@ class PostsController extends AdminController
     {
         $id = (int) $request->param('id');
         $post = $this->posts->find($id);
+
+        if (!$post) {
+            return Response::notFound();
+        }
+
+        if (!$this->canEdit($post)) {
+            return $this->forbidden();
+        }
+
         $this->posts->delete($id);
 
         return Response::redirect('/admin/posts?type=' . ($post['post_type'] ?? 'post'));
+    }
+
+    /**
+     * Puede editar o borrar este contenido: el suyo, o el de otros con "edit_others_posts".
+     * Sin "publish_posts" solo se trabaja con borradores (no se tocan publicaciones visibles).
+     */
+    private function canEdit(array $post): bool
+    {
+        $user = $this->auth->user();
+
+        if (!$user || !$user->can('edit_posts')) {
+            return false;
+        }
+
+        if ((int) $post['author_id'] !== $user->id && !$user->can('edit_others_posts')) {
+            return false;
+        }
+
+        return $post['status'] === 'draft' || $user->can('publish_posts');
+    }
+
+    /** Estado permitido: sin "publish_posts" todo queda como borrador. */
+    private function allowedStatus(string $status): string
+    {
+        $status = in_array($status, ['draft', 'published', 'scheduled'], true) ? $status : 'draft';
+
+        return $this->auth->user()?->can('publish_posts') ? $status : 'draft';
+    }
+
+    /** Solo quien administra el sitio puede guardar HTML sin filtrar (scripts, estilos, iframes libres). */
+    private function cleanContent(string $html): string
+    {
+        return $this->auth->user()?->can('manage_options') ? $html : HtmlSanitizer::clean($html);
+    }
+
+    private function forbidden(): Response
+    {
+        return Response::html('No tienes permiso para modificar este contenido.', 403);
     }
 
     private function slugify(string $value): string

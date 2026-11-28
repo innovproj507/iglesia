@@ -6,11 +6,24 @@ use RuntimeException;
 
 class Uploader
 {
+    /**
+     * Tipos permitidos (detectados por el contenido, no por el nombre) y la extensión
+     * con la que se guardan. La extensión NUNCA se toma del nombre que envía el usuario:
+     * un archivo "foto.php" con cabecera GIF se guardaría como .php y el servidor lo ejecutaría.
+     * SVG no se admite porque puede contener JavaScript.
+     */
     private const ALLOWED_MIME = [
-        'image/jpeg', 'image/png', 'image/gif', 'image/webp', 'image/svg+xml',
-        'audio/mpeg', 'audio/mp4', 'audio/ogg',
-        'video/mp4', 'video/webm',
-        'application/pdf',
+        'image/jpeg' => 'jpg',
+        'image/png' => 'png',
+        'image/gif' => 'gif',
+        'image/webp' => 'webp',
+        'audio/mpeg' => 'mp3',
+        'audio/mp4' => 'm4a',
+        'audio/x-m4a' => 'm4a',
+        'audio/ogg' => 'ogg',
+        'video/mp4' => 'mp4',
+        'video/webm' => 'webm',
+        'application/pdf' => 'pdf',
     ];
 
     private const MAX_SIZE = 20 * 1024 * 1024; // 20MB
@@ -31,12 +44,11 @@ class Uploader
 
         $mimeType = mime_content_type($file['tmp_name']) ?: 'application/octet-stream';
 
-        if (!in_array($mimeType, self::ALLOWED_MIME, true)) {
+        if (!is_uploaded_file($file['tmp_name'] ?? '') || !isset(self::ALLOWED_MIME[$mimeType])) {
             throw new RuntimeException('Tipo de archivo no permitido.');
         }
 
-        $extension = pathinfo($file['name'], PATHINFO_EXTENSION);
-        $safeName = bin2hex(random_bytes(8)) . ($extension ? '.' . strtolower($extension) : '');
+        $safeName = bin2hex(random_bytes(8)) . '.' . self::ALLOWED_MIME[$mimeType];
         $subDir = date('Y/m');
         $destinationDir = $this->uploadsPath . '/' . $subDir;
 
@@ -51,7 +63,7 @@ class Uploader
         }
 
         return [
-            'file_name' => $file['name'],
+            'file_name' => mb_substr(basename((string) $file['name']), 0, 190),
             'file_path' => 'uploads/' . $subDir . '/' . $safeName,
             'mime_type' => $mimeType,
             'size' => $file['size'],

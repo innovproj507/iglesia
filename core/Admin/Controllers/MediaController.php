@@ -27,6 +27,7 @@ class MediaController extends AdminController
         return $this->render('media/index', [
             'title' => 'Media',
             'items' => $result['items'],
+            'uploadError' => $this->pullError(),
         ], 'media');
     }
 
@@ -35,7 +36,11 @@ class MediaController extends AdminController
         $file = $request->file('file');
 
         if ($file) {
-            $this->media->upload($file, $this->auth->user()?->id, $request->input('alt_text'));
+            try {
+                $this->media->upload($file, $this->auth->user()?->id, $request->input('alt_text'));
+            } catch (\RuntimeException $e) {
+                $_SESSION['media_error'] = $e->getMessage();
+            }
         }
 
         return Response::redirect('/admin/media');
@@ -46,5 +51,13 @@ class MediaController extends AdminController
         $this->media->delete((int) $request->param('id'), base_path('public/uploads'));
 
         return Response::redirect('/admin/media');
+    }
+
+    private function pullError(): ?string
+    {
+        $error = $_SESSION['media_error'] ?? null;
+        unset($_SESSION['media_error']);
+
+        return $error;
     }
 }

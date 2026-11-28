@@ -24,6 +24,7 @@
 
     <?php if ($allOk): ?>
         <form method="post" action="/install/advance/database">
+            <?= csrf_field() ?>
             <button type="submit" class="w-full bg-brand-700 text-white rounded py-2 text-sm font-medium hover:bg-brand-800">
                 Continuar
             </button>

@@ -5,6 +5,7 @@ $publicUrl = null;
 if ($post && $post['status'] === 'published') {
     $publicUrl = match ($post['post_type']) {
         'sermon' => '/sermones/' . $post['slug'],
+        'evento' => '/eventos/' . $post['slug'],
         'page', 'post' => '/' . $post['slug'],
         default => null,
     };

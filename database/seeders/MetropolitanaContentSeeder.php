@@ -77,6 +77,24 @@ class MetropolitanaContentSeeder
             }
         }
 
+        // Ministerios y Construcción: contenido convertido desde sus presentaciones de Google Slides
+        $file = __DIR__ . '/data/ministerios.json';
+
+        if (is_file($file)) {
+            foreach (json_decode(file_get_contents($file), true)['pages'] as $page) {
+                $this->upsertPage($authorId, $page['slug'], $page['title'], $page['excerpt'], $page['content'], 'page', $page['date']);
+            }
+        }
+
+        // Actividades (página de sección) y Horarios de reuniones (horarios + grupos de crecimiento)
+        $this->upsertPage($authorId, 'actividades', 'Actividades', 'Reuniones, eventos, lectura bíblica, sermones y proyectos de la congregación.',
+            '<p>Te invitamos a ser parte de la vida de la iglesia: nuestras reuniones semanales, los eventos especiales, la Palabra y los proyectos que impulsamos juntos.</p>');
+
+        $groups = $this->connection->get('posts', 'content', ['post_type' => 'page', 'slug' => 'grupos-de-crecimiento']) ?: '';
+        $this->upsertPage($authorId, 'horarios', 'Horarios de reuniones', 'Cuándo y dónde nos reunimos cada semana.',
+            '<h2>Grupos de crecimiento</h2>' . "
+" . $groups);
+
         $this->options->set('blog_title', 'Reuniones y actividades');
         $this->options->set('blog_subtitle', 'Lo que Dios ha hecho a través de nuestra congregación.');
     }
@@ -221,12 +239,22 @@ HTML);
 
     private function seedMenus(): void
     {
-        // [etiqueta, url, hijos]
+        // [etiqueta, url, hijos]; los hijos pueden tener sus propios hijos (no se muestran en el menú,
+        // pero arman las páginas de sección y la ruta de navegación)
         $primary = [
             ['Congregación', '/congregacion', [
                 ['Nuestra identidad en Cristo', '/nuestra-identidad-en-cristo'],
                 ['Nuestra fe', '/nuestra-fe'],
                 ['Nuestros principios y compromisos', '/nuestros-principios-y-compromisos'],
+                ['Nuestras obras misioneras', '/obras-misioneras', [
+                    ['El Copé, Coclé', '/el-cope-cocle'],
+                    ['Guacuco, Tortí', '/guacuco-torti'],
+                    ['Népono, Purú (Emberá)', '/nepono-puru-embera'],
+                    ['Mongara Torro', '/mongara-torro'],
+                    ['La Gavilana (Guna Yala)', '/la-gavilana-guna-yala'],
+                    ['San Juan de Pequení (Emberá)', '/san-juan-de-pequeni-embera'],
+                    ['La Bonga', '/la-bonga'],
+                ]],
                 ['Nuestras familias', '/nuestras-familias'],
             ]],
             ['Ministerios', '/ministerios', [
@@ -240,29 +268,23 @@ HTML);
                 ['Finanzas', '/finanzas'],
                 ['ECEB', '/eceb'],
             ]],
-            ['Proyectos', '/proyectos', [
-                ['Construcción de edificio', '/construccion-de-edificio'],
+            ['Actividades', '/actividades', [
+                ['Horarios de reuniones', '/horarios'],
+                ['Próximos eventos', '/eventos'],
+                ['Lectura bíblica', '/lectura-biblica'],
+                ['Sermones', '/sermones'],
+                ['Proyectos', '/proyectos', [
+                    ['Construcción del edificio', '/construccion-de-edificio'],
+                ]],
             ]],
-            ['Obras misioneras', '/obras-misioneras', [
-                ['El Copé, Coclé', '/el-cope-cocle'],
-                ['Guacuco, Tortí', '/guacuco-torti'],
-                ['Népono, Purú (Emberá)', '/nepono-puru-embera'],
-                ['Mongara Torro', '/mongara-torro'],
-                ['La Gavilana (Guna Yala)', '/la-gavilana-guna-yala'],
-                ['San Juan de Pequení (Emberá)', '/san-juan-de-pequeni-embera'],
-                ['La Bonga', '/la-bonga'],
-            ]],
-            ['Grupos de crecimiento', '/grupos-de-crecimiento', []],
-            ['Reuniones y actividades', '/blog', []],
-            ['Lectura bíblica', '/lectura-biblica', []],
             ['Contáctanos', '/contacto', []],
         ];
 
         $footer = [
             ['Congregación', '/congregacion', []],
             ['Ministerios', '/ministerios', []],
-            ['Obras misioneras', '/obras-misioneras', []],
-            ['Reuniones y actividades', '/blog', []],
+            ['Actividades', '/actividades', []],
+            ['Próximos eventos', '/eventos', []],
             ['Contáctanos', '/contacto', []],
         ];
 
@@ -275,8 +297,12 @@ HTML);
             foreach ($items as $order => [$label, $url, $children]) {
                 $parentId = $this->menus->addItem($menuId, $label, $url, null, null, $order);
 
-                foreach ($children as $childOrder => [$childLabel, $childUrl]) {
-                    $this->menus->addItem($menuId, $childLabel, $childUrl, null, $parentId, $childOrder);
+                foreach ($children as $childOrder => $child) {
+                    $childId = $this->menus->addItem($menuId, $child[0], $child[1], null, $parentId, $childOrder);
+
+                    foreach ($child[2] ?? [] as $grandOrder => [$grandLabel, $grandUrl]) {
+                        $this->menus->addItem($menuId, $grandLabel, $grandUrl, null, $childId, $grandOrder);
+                    }
                 }
             }
         }

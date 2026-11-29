@@ -31,6 +31,10 @@ class SitemapController
             $urls[] = ['loc' => $base . '/blog', 'lastmod' => null, 'priority' => '0.7'];
         }
 
+        if (!empty($types['evento'])) {
+            $urls[] = ['loc' => $base . '/eventos', 'lastmod' => null, 'priority' => '0.8'];
+        }
+
         if (!empty($types['sermon'])) {
             $urls[] = ['loc' => $base . '/sermones', 'lastmod' => null, 'priority' => '0.8'];
         }
@@ -38,6 +42,7 @@ class SitemapController
         foreach ($rows as $row) {
             $path = match ($row['post_type']) {
                 'sermon' => '/sermones/' . $row['slug'],
+                'evento' => '/eventos/' . $row['slug'],
                 'page', 'post' => '/' . $row['slug'],
                 default => null,
             };

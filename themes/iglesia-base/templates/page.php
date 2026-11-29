@@ -1,20 +1,32 @@
 <?php
-// Relación con el menú principal: secciones (con subpáginas) y subpáginas (con hermanas)
+// Relación con el menú principal (admite varios niveles):
+// $section = ítem de esta página si tiene subpáginas; $trail = ítems ancestros; $parent = ancestro directo.
 $path = '/' . $post['slug'];
-$section = null;
-$parent = null;
+$findTrail = function (array $items, array $ancestors) use (&$findTrail, $path): ?array {
+    foreach ($items as $item) {
+        if (($item['url'] ?? '') === $path) {
+            return ['item' => $item, 'ancestors' => $ancestors];
+        }
 
-foreach (($primaryMenuItems ?? []) as $item) {
-    if (($item['url'] ?? '') === $path && !empty($item['children'])) {
-        $section = $item;
-    }
-
-    foreach ($item['children'] ?? [] as $child) {
-        if (($child['url'] ?? '') === $path) {
-            $parent = $item;
+        if (!empty($item['children']) && ($found = $findTrail($item['children'], [...$ancestors, $item]))) {
+            return $found;
         }
     }
-}
+
+    return null;
+};
+$match = $findTrail($primaryMenuItems ?? [], []);
+$section = $match && !empty($match['item']['children']) ? $match['item'] : null;
+$trail = $match['ancestors'] ?? [];
+$parent = $trail ? end($trail) : null;
+
+// Descripción de secciones que no son páginas (las aporta un plugin o el blog)
+$routeDescriptions = [
+    '/eventos' => 'Convenciones, celebraciones y actividades especiales de la congregación.',
+    '/sermones' => 'Mensajes de la Palabra de Dios predicados en nuestras reuniones.',
+    '/blog' => 'Lo que Dios ha hecho a través de nuestra congregación.',
+    '/contacto' => 'Escríbenos, llámanos o visítanos.',
+];
 
 // Resumen de cada subpágina para las tarjetas
 $childPages = [];
@@ -24,7 +36,7 @@ foreach (($section['children'] ?? []) as $i => $child) {
     $childPages[] = [
         'label' => $child['label'],
         'url' => $child['url'],
-        'excerpt' => $row ? ($row['excerpt'] ?: mb_strimwidth(trim(strip_tags((string) $row['content'])), 0, 140, '…')) : '',
+        'excerpt' => $row ? ($row['excerpt'] ?: mb_strimwidth(trim(strip_tags((string) $row['content'])), 0, 140, '…')) : ($routeDescriptions[$child['url']] ?? ''),
         'image' => $row ? media_url($row['featured_media_id'] ? (int) $row['featured_media_id'] : null) : null,
         'index' => $i,
     ];
@@ -49,11 +61,17 @@ $showExcerpt = $excerpt !== '' && !str_starts_with($plain, rtrim($excerpt, '… 
         <ol class="container-site flex flex-wrap items-center gap-2 py-3 text-sm text-gray-500">
             <li><a href="/" class="hover:text-brand-600">Inicio</a></li>
             <li aria-hidden="true">/</li>
-            <li><a href="<?= $this->e($parent['url']) ?>" class="hover:text-brand-600"><?= $this->e($parent['label']) ?></a></li>
-            <li aria-hidden="true">/</li>
+            <?php foreach ($trail as $ancestor): ?>
+                <li><a href="<?= $this->e($ancestor['url']) ?>" class="hover:text-brand-600"><?= $this->e($ancestor['label']) ?></a></li>
+                <li aria-hidden="true">/</li>
+            <?php endforeach; ?>
             <li class="font-semibold text-gray-800"><?= $this->e($post['title']) ?></li>
         </ol>
     </nav>
+<?php endif; ?>
+
+<?php if ($this->engine->exists('partials/page-' . $post['slug'] . '-before')): ?>
+    <?php $this->insert('partials/page-' . $post['slug'] . '-before', get_defined_vars()) ?>
 <?php endif; ?>
 
 <?php if ($section): ?>
@@ -85,6 +103,9 @@ $showExcerpt = $excerpt !== '' && !str_starts_with($plain, rtrim($excerpt, '… 
         </div>
     </section>
     <?php do_action('front.after_content', $post) ?>
+    <?php if ($this->engine->exists('partials/page-' . $post['slug'] . '-after')): ?>
+        <?php $this->insert('partials/page-' . $post['slug'] . '-after', get_defined_vars()) ?>
+    <?php endif; ?>
 <?php else: ?>
     <article class="container-site py-16">
         <?php if ($image = media_url(isset($post['featured_media_id']) ? (int) $post['featured_media_id'] : null)): ?>
@@ -95,6 +116,9 @@ $showExcerpt = $excerpt !== '' && !str_starts_with($plain, rtrim($excerpt, '… 
         </div>
     </article>
     <?php do_action('front.after_content', $post) ?>
+    <?php if ($this->engine->exists('partials/page-' . $post['slug'] . '-after')): ?>
+        <?php $this->insert('partials/page-' . $post['slug'] . '-after', get_defined_vars()) ?>
+    <?php endif; ?>
 
     <?php if ($parent && count($parent['children']) > 1): ?>
         <!-- Otras páginas de la misma sección -->

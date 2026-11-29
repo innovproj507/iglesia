@@ -101,3 +101,122 @@
         scroll-behavior: auto;
     }
 }
+
+/* ------------------------------------------------------------------
+   Bloques de contenido de ministerios (generados desde las presentaciones).
+   Van fuera de @layer para que Tailwind no los elimine: las clases viven
+   en el contenido de la base de datos, no en las plantillas.
+   ------------------------------------------------------------------ */
+.objetivos {
+    @apply my-8 grid gap-4 md:grid-cols-2;
+}
+
+.objetivo {
+    --c: #ed7d31;
+    --bg: #fdf1ea;
+    @apply flex items-center gap-4 rounded-2xl p-4 pr-5 shadow-sm ring-1 ring-black/5 transition hover:-translate-y-0.5 hover:shadow-md;
+    background: var(--bg);
+    border-left: 6px solid var(--c);
+}
+
+.objetivo.c2 { --c: #7f7f7f; --bg: #f3f3f3; }
+.objetivo.c3 { --c: #e6a700; --bg: #fff7dc; }
+.objetivo.c4 { --c: #4a8fd1; --bg: #eaf3fb; }
+.objetivo.c5 { --c: #5f9e3a; --bg: #eef6e8; }
+
+.objetivo p {
+    @apply m-0 text-[15px] font-medium leading-relaxed text-gray-800;
+    text-align: left;
+    hyphens: manual;
+}
+
+.jusaac p {
+    text-align: left;
+    hyphens: manual;
+}
+
+.objetivo-num {
+    @apply grid h-11 w-11 shrink-0 place-items-center rounded-full text-lg font-extrabold text-white shadow-sm;
+    background: var(--c);
+}
+
+.objetivo-img {
+    @apply h-20 w-20 shrink-0 rounded-xl bg-white object-cover shadow-sm;
+    outline: 3px solid var(--c);
+    outline-offset: -3px;
+}
+
+/* JUSAAC (Juvenil) */
+.jusaac {
+    @apply my-8 grid gap-6 lg:grid-cols-5;
+}
+
+.jusaac-nombre {
+    @apply rounded-3xl bg-white p-8 shadow-sm ring-1 ring-gray-100 lg:col-span-2;
+}
+
+.jusaac-sigla {
+    @apply m-0 text-6xl font-extrabold tracking-tight text-gray-900;
+}
+
+.jusaac-acronimo {
+    @apply mt-4 flex flex-col gap-1 text-2xl font-extrabold uppercase leading-tight text-gray-700;
+}
+
+.jusaac-acronimo b {
+    @apply text-[1.15em] text-red-600;
+}
+
+.jusaac-ejes {
+    @apply grid gap-4 lg:col-span-3;
+}
+
+.jusaac-eje {
+    @apply relative rounded-2xl p-6 pl-20 text-white shadow-sm;
+}
+
+.jusaac-eje.c1 { background: linear-gradient(135deg, #e0362c, #b91c1c); }
+.jusaac-eje.c2 { background: linear-gradient(135deg, #1a939b, #15565a); }
+.jusaac-eje.c3 { background: linear-gradient(135deg, #2563eb, #1e3a8a); }
+
+.jusaac-eje svg {
+    @apply absolute left-5 top-6 h-10 w-10 text-white/90;
+}
+
+.jusaac-eje h3 {
+    @apply m-0 text-xl font-extrabold uppercase tracking-wide text-white;
+}
+
+.jusaac-eje p {
+    @apply m-0 mt-1 text-[15px] leading-relaxed text-white/90;
+}
+
+/* Vistas del proyecto (Construcción) */
+.renders {
+    @apply my-8 grid gap-4 sm:grid-cols-3;
+}
+
+.renders figure {
+    @apply m-0 overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-gray-100;
+}
+
+.renders img {
+    @apply aspect-[4/3] w-full object-cover;
+}
+
+.renders figcaption {
+    @apply px-4 py-3 text-sm font-semibold text-gray-600;
+}
+
+/* Presentación original desplegable */
+.presentacion-original {
+    @apply mt-12 rounded-2xl border border-gray-200 bg-gray-50;
+}
+
+.presentacion-original summary {
+    @apply cursor-pointer select-none px-5 py-4 text-sm font-bold text-brand-700;
+}
+
+.presentacion-original .embed {
+    @apply m-4 mt-0;
+}

@@ -159,12 +159,10 @@ class MetropolitanaContentSeeder
             'mission' => 'Glorificar a Dios, edificar a los creyentes y proclamar el evangelio de Jesucristo a toda persona, haciendo discípulos que vivan para la honra y la gloria de Dios.',
             'mission_quote' => 'Siguiendo a Cristo, sirviendo con amor y compartiendo esperanza.',
             'hero_slides' => [
-                ['image' => self::IMG . 'hero-slide2-v2.jpg', 'text' => 'Así que la fe es por el oír, y el oír, por la palabra de Dios.', 'ref' => 'Romanos 10:17'],
-                ['image' => self::IMG . 'clases-biblicas.jpg', 'text' => 'Por eso os dije que moriréis en vuestros pecados; porque si no creéis que yo soy, en vuestros pecados moriréis.', 'ref' => 'Juan 8:24'],
-                ['image' => self::IMG . 'hero-slide3-v3.jpg', 'text' => 'Así que, arrepentíos y convertíos, para que sean borrados vuestros pecados; para que vengan de la presencia del Señor tiempos de refrigerio.', 'ref' => 'Hechos 3:19'],
-                ['image' => self::IMG . 'nuevos-miembros.jpg', 'text' => 'Que si confesares con tu boca que Jesús es el Señor, y creyeres en tu corazón que Dios le levantó de los muertos, serás salvo.', 'ref' => 'Romanos 10:9-10'],
-                ['image' => self::IMG . 'hero-slide1-v2.jpg', 'text' => 'Arrepentíos, y bautícese cada uno de vosotros en el nombre de Jesucristo para perdón de los pecados; y recibiréis el don del Espíritu Santo.', 'ref' => 'Hechos 2:38'],
-                ['image' => self::IMG . 'hero-slide5.jpg', 'text' => 'Estad firmes y constantes, creciendo en la obra del Señor siempre, sabiendo que vuestro trabajo en el Señor no es en vano.', 'ref' => '1 Corintios 15:58'],
+                ['image' => self::IMG . 'hero-culto-1.jpg', 'text' => 'Así que la fe es por el oír, y el oír, por la palabra de Dios.', 'ref' => 'Romanos 10:17'],
+                ['image' => self::IMG . 'hero-culto-2.jpg', 'text' => 'Por eso os dije que moriréis en vuestros pecados; porque si no creéis que yo soy, en vuestros pecados moriréis.', 'ref' => 'Juan 8:24'],
+                ['image' => self::IMG . 'hero-culto-3.jpg', 'text' => 'Así que, arrepentíos y convertíos, para que sean borrados vuestros pecados; para que vengan de la presencia del Señor tiempos de refrigerio.', 'ref' => 'Hechos 3:19'],
+                ['image' => self::IMG . 'hero-culto-4.jpg', 'text' => 'Que si confesares con tu boca que Jesús es el Señor, y creyeres en tu corazón que Dios le levantó de los muertos, serás salvo.', 'ref' => 'Romanos 10:9-10'],
             ],
             'pillars' => [
                 ['title' => 'Nuestra adoración a Dios', 'text' => 'Creemos que Dios es digno de toda honra, gloria y alabanza. Nuestras reuniones de adoración están centradas en Él, y procuramos que cada aspecto de nuestra vida sea una expresión continua de adoración y gratitud.', 'ref' => 'Hebreos 12:28'],

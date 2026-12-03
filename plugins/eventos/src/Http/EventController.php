@@ -24,7 +24,7 @@ class EventController
     {
         $today = date('Y-m-d');
         $events = array_map(
-            fn ($post) => Eventos::present($post),
+            fn ($post) => Eventos::present(translate_post($post)),
             $this->connection->medoo()->select('posts', '*', ['post_type' => 'evento', 'status' => 'published'])
         );
 
@@ -34,9 +34,24 @@ class EventController
         $past = array_values(array_filter($events, fn ($e) => $e['fecha'] !== '' && $e['fecha'] < $today));
         usort($past, fn ($a, $b) => $b['fecha'] <=> $a['fecha']);
 
+        // Datos del calendario: eventos con fecha + reuniones semanales
+        $calendar = array_values(array_map(fn ($e) => [
+            'date' => $e['fecha'],
+            'title' => $e['title'],
+            'time' => $e['time'],
+            'place' => $e['lugar'],
+            'url' => lang_url('/eventos/' . $e['slug']),
+            'sort' => $e['hora_inicio'] !== '' ? Eventos::minutes($e['hora_inicio']) : -1,
+            'icon' => Eventos::icon($e['title']),
+            'kind' => 'event',
+        ], array_filter($events, fn ($e) => (bool) preg_match('/^\d{4}-\d{2}-\d{2}$/', $e['fecha']))));
+
         return Response::html($this->view->render('eventos::archive', array_merge($this->sharedData(), [
             'upcoming' => $upcoming,
             'past' => array_slice($past, 0, 6),
+            'calendar' => $calendar,
+            'weekly' => Eventos::weekly(),
+            'initialDate' => preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) $request->input('fecha', '')) ? $request->input('fecha') : null,
         ])));
     }
 
@@ -48,7 +63,7 @@ class EventController
             return Response::notFound();
         }
 
-        $event = Eventos::present($post);
+        $event = Eventos::present(translate_post($post));
         $event['content'] = apply_filters('the_content', $event['content'] ?? '', $post);
 
         return Response::html($this->view->render('eventos::single', array_merge($this->sharedData(), [

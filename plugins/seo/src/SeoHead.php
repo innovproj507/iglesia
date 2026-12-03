@@ -52,6 +52,13 @@ class SeoHead
         $site = $context['siteTitle'] ?: option('site_title', '');
         $meta = $this->post && !empty($this->post['id']) ? app(PostRepository::class)->allMeta((int) $this->post['id']) : [];
 
+        // En inglés, los campos SEO personalizados se leen de seo_title_en / seo_description_en
+        if (locale() !== 'es') {
+            foreach (['seo_title', 'seo_description'] as $field) {
+                $meta[$field] = $meta[$field . '_' . locale()] ?? '';
+            }
+        }
+
         // Título
         $format = option('seo_title_format') ?: '{title} | {site}';
         $baseTitle = $context['pageTitle'] ?? null;
@@ -110,7 +117,7 @@ class SeoHead
         foreach ([
             'og:type' => $this->type,
             'og:site_name' => $site,
-            'og:locale' => 'es_PA',
+            'og:locale' => locale() === 'en' ? 'en_US' : 'es_PA',
             'og:title' => $this->title,
             'og:description' => $this->description,
             'og:url' => $this->canonical,

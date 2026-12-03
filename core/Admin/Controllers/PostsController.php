@@ -119,6 +119,7 @@ class PostsController extends AdminController
             'published_at' => $status === 'published' ? date('Y-m-d H:i:s') : null,
         ]);
 
+        $this->saveTranslation($id, $request);
         do_action('admin.post.saved', $id, $type, $request);
 
         return Response::redirect('/admin/posts/' . $id . '/edit');
@@ -149,6 +150,7 @@ class PostsController extends AdminController
             'published_at' => $status === 'published' ? ($post['published_at'] ?? date('Y-m-d H:i:s')) : $post['published_at'],
         ]);
 
+        $this->saveTranslation($id, $request);
         do_action('admin.post.saved', $id, $post['post_type'], $request);
 
         return Response::redirect('/admin/posts/' . $id . '/edit');
@@ -203,6 +205,18 @@ class PostsController extends AdminController
     private function cleanContent(string $html): string
     {
         return $this->auth->user()?->can('manage_options') ? $html : HtmlSanitizer::clean($html);
+    }
+
+    /** Versión en inglés (bloque "Versión en inglés" del editor): postmeta title_en, excerpt_en, content_en. */
+    private function saveTranslation(int $id, Request $request): void
+    {
+        if (!$request->input('i18n_present')) {
+            return;
+        }
+
+        $this->posts->setMeta($id, 'title_en', trim((string) $request->input('title_en', '')));
+        $this->posts->setMeta($id, 'excerpt_en', trim((string) $request->input('excerpt_en', '')));
+        $this->posts->setMeta($id, 'content_en', $this->cleanContent(trim((string) $request->input('content_en', ''))));
     }
 
     private function forbidden(): Response

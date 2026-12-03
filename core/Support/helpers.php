@@ -4,6 +4,7 @@ use Cms\Application;
 use Cms\Database\Connection;
 use Cms\Hooks\HookManager;
 use Cms\Settings\OptionsRepository;
+use Cms\Support\Locale;
 use Cms\Themes\View;
 
 if (!function_exists('app')) {
@@ -104,9 +105,72 @@ if (!function_exists('db')) {
 }
 
 if (!function_exists('option')) {
+    /**
+     * En inglés se usa la variante "{nombre}_en" de la opción si existe (tagline_en, mission_en…).
+     */
     function option(string $name, mixed $default = null): mixed
     {
-        return app(OptionsRepository::class)->get($name, $default);
+        $options = app(OptionsRepository::class);
+
+        if (!Locale::isDefault() && !str_ends_with($name, '_' . Locale::current())) {
+            $localized = $options->get($name . '_' . Locale::current());
+
+            if ($localized !== null && $localized !== '' && $localized !== []) {
+                return $localized;
+            }
+        }
+
+        return $options->get($name, $default);
+    }
+}
+
+if (!function_exists('__')) {
+    /** Traduce un texto de la interfaz pública. La clave es el texto en español. */
+    function __(string $text, array $replace = []): string
+    {
+        $text = Locale::translate($text);
+
+        return $replace ? strtr($text, $replace) : $text;
+    }
+}
+
+if (!function_exists('locale')) {
+    function locale(): string
+    {
+        return Locale::current();
+    }
+}
+
+if (!function_exists('lang_url')) {
+    /** Ruta interna en el idioma actual: lang_url('/contacto') → /en/contacto en inglés. */
+    function lang_url(string $path, ?string $locale = null): string
+    {
+        return Locale::url($path, $locale);
+    }
+}
+
+if (!function_exists('translate_post')) {
+    /**
+     * Sustituye título, extracto y contenido por su versión en inglés (postmeta title_en, excerpt_en,
+     * content_en) cuando el sitio se ve en inglés. Si falta una traducción se mantiene el español.
+     */
+    function translate_post(array $post): array
+    {
+        if (Locale::isDefault() || empty($post['id'])) {
+            return $post;
+        }
+
+        $meta = app(\Cms\Content\PostRepository::class)->allMeta((int) $post['id']);
+
+        foreach (['title', 'excerpt', 'content'] as $field) {
+            $value = trim((string) ($meta[$field . '_' . Locale::current()] ?? ''));
+
+            if ($value !== '') {
+                $post[$field] = $value;
+            }
+        }
+
+        return $post;
     }
 }
 
@@ -218,6 +282,10 @@ if (!function_exists('format_date')) {
             return '';
         }
 
+        if (Locale::current() === 'en') {
+            return date('F j, Y', $ts);
+        }
+
         $months = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
 
         return date('j', $ts) . ' de ' . $months[(int) date('n', $ts) - 1] . ', ' . date('Y', $ts);
@@ -238,6 +306,17 @@ if (!function_exists('service_schedule')) {
     }
 }
 
+if (!function_exists('favicon_tags')) {
+    /** Etiquetas <link> del favicon y los íconos de la app (archivos en /public). */
+    function favicon_tags(): string
+    {
+        return '<link rel="icon" href="/favicon.ico" sizes="48x48">' . "\n"
+            . '    <link rel="icon" href="/favicon.svg" type="image/svg+xml">' . "\n"
+            . '    <link rel="apple-touch-icon" href="/apple-touch-icon.png">' . "\n"
+            . '    <link rel="manifest" href="/site.webmanifest">' . "\n";
+    }
+}
+
 if (!function_exists('whatsapp_url')) {
     function whatsapp_url(?string $text = null): ?string
     {
@@ -247,7 +326,7 @@ if (!function_exists('whatsapp_url')) {
             return null;
         }
 
-        $text ??= 'Hola ' . option('site_title', '') . ', me gustaría obtener más información.';
+        $text ??= __('Hola :site, me gustaría obtener más información.', [':site' => option('site_title', '')]);
 
         return "https://wa.me/{$number}?text=" . rawurlencode($text);
     }

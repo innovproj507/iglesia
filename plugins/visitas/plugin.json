@@ -1,0 +1,10 @@
+{
+    "slug": "visitas",
+    "name": "Visítanos",
+    "version": "1.0.0",
+    "description": "Botón \"Visítanos\" con formulario para planificar la primera visita. Las solicitudes se guardan en el panel (Visitas) y se avisa por correo.",
+    "author": "Iglesia CMS",
+    "main": "Visitas.php",
+    "namespace": "Plugins\\Visitas\\",
+    "requires": { "php": ">=8.1", "core": ">=1.0.0" }
+}

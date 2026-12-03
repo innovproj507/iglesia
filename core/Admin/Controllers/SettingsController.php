@@ -36,6 +36,11 @@ class SettingsController extends AdminController
             'phone' => $this->options->get('phone', ''),
             'email' => $this->options->get('email', ''),
             'whatsapp' => (string) $this->options->get('whatsapp', ''),
+            'english' => [
+                'tagline_en' => (string) $this->options->get('tagline_en', ''),
+                'welcome_text_en' => (string) $this->options->get('welcome_text_en', ''),
+                'service_times_en' => (array) $this->options->get('service_times_en', []),
+            ],
         ], 'settings');
     }
 
@@ -50,6 +55,11 @@ class SettingsController extends AdminController
 
         $serviceTimes = array_filter(array_map('trim', explode("\n", (string) $request->input('service_times', ''))));
         $this->options->set('service_times', array_values($serviceTimes));
+
+        // Versión en inglés (se usa en /en; vacía = se muestra el español)
+        $this->options->set('tagline_en', trim((string) $request->input('tagline_en', '')));
+        $this->options->set('welcome_text_en', trim((string) $request->input('welcome_text_en', '')));
+        $this->options->set('service_times_en', array_values(array_filter(array_map('trim', explode("\n", (string) $request->input('service_times_en', ''))))));
 
         $socialLinks = [
             'facebook' => (string) $request->input('facebook', ''),

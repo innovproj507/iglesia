@@ -3,6 +3,7 @@
 namespace Cms\Menus;
 
 use Cms\Database\Connection;
+use Cms\Support\Locale;
 
 class MenuRepository
 {
@@ -32,7 +33,49 @@ class MenuRepository
             'ORDER' => ['sort_order' => 'ASC'],
         ]);
 
+        if (!Locale::isDefault()) {
+            $items = $this->translateLabels($items);
+        }
+
         return $this->buildTree($items);
+    }
+
+    /**
+     * Etiquetas en el idioma actual: el título en inglés de la página enlazada (postmeta title_en)
+     * y, si no hay, el diccionario (lang/en.php).
+     */
+    private function translateLabels(array $items): array
+    {
+        $slugs = [];
+
+        foreach ($items as $item) {
+            if (preg_match('~^/([\w-]+)$~', (string) $item['url'], $m)) {
+                $slugs[] = $m[1];
+            }
+        }
+
+        $titles = [];
+
+        if ($slugs) {
+            $key = 'title_' . Locale::current();
+            $rows = $this->connection->pdo()->prepare(
+                'SELECT p.slug, m.meta_value FROM posts p JOIN postmeta m ON m.post_id = p.id AND m.meta_key = ?
+                 WHERE p.post_type = \'page\' AND p.slug IN (' . implode(',', array_fill(0, count($slugs), '?')) . ')'
+            );
+            $rows->execute([$key, ...$slugs]);
+
+            foreach ($rows->fetchAll(\PDO::FETCH_ASSOC) as $row) {
+                if (trim((string) $row['meta_value']) !== '') {
+                    $titles['/' . $row['slug']] = $row['meta_value'];
+                }
+            }
+        }
+
+        foreach ($items as &$item) {
+            $item['label'] = $titles[$item['url']] ?? Locale::translate($item['label']);
+        }
+
+        return $items;
     }
 
     public function addItem(int $menuId, string $label, ?string $url, ?int $postId = null, ?int $parentId = null, int $sortOrder = 0): int

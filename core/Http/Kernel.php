@@ -3,6 +3,7 @@
 namespace Cms\Http;
 
 use Cms\Application;
+use Cms\Support\Locale;
 
 class Kernel
 {
@@ -15,7 +16,8 @@ class Kernel
         $this->sendSecurityHeaders();
         $this->startSession();
 
-        $request = Request::capture();
+        // /en/… → inglés; el enrutador recibe la ruta sin el prefijo
+        $request = Locale::fromRequest(Request::capture());
         $isInstallPath = $request->path === '/install' || str_starts_with($request->path, '/install/');
 
         if (!$this->app->isInstalled() && !$isInstallPath) {
@@ -35,6 +37,11 @@ class Kernel
         do_action('cms.boot');
 
         $response = $this->router->dispatch($request);
+
+        if (!Locale::isDefault() && $response->isHtml()) {
+            $response = $response->withBody(Locale::localizeHtml($response->body()));
+        }
+
         $response->send();
     }
 

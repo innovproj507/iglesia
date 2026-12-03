@@ -66,16 +66,109 @@ class Eventos implements PluginInterface
         }
 
         $ts = $event['fecha'] ? strtotime($event['fecha']) : false;
-        $months = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
-        $days = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+        $english = locale() === 'en';
+        $months = $english
+            ? ['jan', 'feb', 'mar', 'apr', 'may', 'jun', 'jul', 'aug', 'sep', 'oct', 'nov', 'dec']
+            : ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+        $days = $english
+            ? ['sunday', 'monday', 'tuesday', 'wednesday', 'thursday', 'friday', 'saturday']
+            : ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
 
         $event['day'] = $ts ? date('j', $ts) : '';
         $event['month'] = $ts ? $months[(int) date('n', $ts) - 1] : '';
-        $event['long_date'] = $ts ? ucfirst($days[(int) date('w', $ts)]) . ', ' . format_date($event['fecha']) : 'Fecha por confirmar';
+        $event['long_date'] = $ts ? ucfirst($days[(int) date('w', $ts)]) . ', ' . format_date($event['fecha']) : __('Fecha por confirmar');
         $event['time'] = trim(self::time($event['hora_inicio']) . ($event['hora_fin'] ? ' – ' . self::time($event['hora_fin']) : ''));
         $event['calendar_url'] = $ts ? self::googleCalendarUrl($event) : null;
 
         return $event;
+    }
+
+    /**
+     * Reuniones de cada semana, tomadas de los horarios de Ajustes
+     * ("Título | hora | Todos los domingos · lugar"). Se repiten en el calendario según los días que nombran.
+     */
+    public static function weekly(): array
+    {
+        $dayNames = [
+            0 => ['domingo', 'sunday'], 1 => ['lunes', 'monday'], 2 => ['martes', 'tuesday'],
+            3 => ['miércoles', 'miercoles', 'wednesday'], 4 => ['jueves', 'thursday'],
+            5 => ['viernes', 'friday'], 6 => ['sábado', 'sabado', 'saturday'],
+        ];
+        $items = [];
+
+        foreach (option_array('service_times') as $line) {
+            $parts = array_map('trim', explode('|', (string) $line));
+            [$title, $time, $when] = $parts + ['', '', ''];
+            [$daysText, $place] = array_map('trim', explode('·', $when, 2)) + ['', ''];
+            $lower = mb_strtolower($daysText);
+            $days = array_keys(array_filter($dayNames, function (array $names) use ($lower) {
+                foreach ($names as $name) {
+                    if (str_contains($lower, $name)) {
+                        return true;
+                    }
+                }
+
+                return false;
+            }));
+
+            if ($title === '' || !$days) {
+                continue;
+            }
+
+            $items[] = [
+                'title' => $title,
+                'time' => $time,
+                'place' => $place,
+                'days' => $days,
+                'sort' => self::minutes($time),
+                'icon' => self::icon($title . ' ' . $place),
+                'kind' => 'weekly',
+            ];
+        }
+
+        return $items;
+    }
+
+    /** Ícono según el tipo de actividad (para el calendario). */
+    public static function icon(string $text): string
+    {
+        $text = mb_strtolower($text);
+        $map = [
+            'video' => ['virtual', 'zoom', 'online', 'en línea', 'live'],
+            'book' => ['clase', 'bíblic', 'biblic', 'estudio', 'bible', 'class', 'study', 'escuela', 'school'],
+            'cross' => ['culto', 'adoración', 'adoracion', 'worship', 'service', 'cena del señor', 'santa cena'],
+            'pray' => ['oración', 'oracion', 'prayer', 'vigilia'],
+            'users' => ['joven', 'juvenil', 'youth', 'jóvenes', 'damas', 'caballeros', 'women', 'men', 'familia', 'family', 'niños', 'children'],
+            'food' => ['almuerzo', 'comida', 'cena', 'desayuno', 'lunch', 'dinner', 'breakfast', 'convivio'],
+        ];
+
+        foreach ($map as $icon => $words) {
+            foreach ($words as $word) {
+                if (str_contains($text, $word)) {
+                    return $icon;
+                }
+            }
+        }
+
+        return 'calendar';
+    }
+
+    /** Minutos desde medianoche de la primera hora de un texto ("9:30 – 10:25 AM", "19:00"); sirve para ordenar. */
+    public static function minutes(string $text): int
+    {
+        if (!preg_match('/(\d{1,2})(?::(\d{2}))?/', $text, $m)) {
+            return 24 * 60;
+        }
+
+        $hour = (int) $m[1];
+        $after = substr($text, strpos($text, $m[0]));
+
+        if (preg_match('/\b(AM|PM|MD|a\.?\s?m\.?|p\.?\s?m\.?)/i', $after, $period)) {
+            $p = strtolower($period[1][0]);
+            $hour = $p === 'p' && $hour < 12 ? $hour + 12 : ($p === 'a' && $hour === 12 ? 0 : $hour);
+        }
+
+        return $hour * 60 + (int) ($m[2] ?? 0);
     }
 
     private static function time(string $value): string

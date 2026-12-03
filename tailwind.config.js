@@ -8,31 +8,47 @@ module.exports = {
     theme: {
         extend: {
             colors: {
-                // Teal principal (#1a939b)
+                // Azul del logo (#2A3381)
                 brand: {
-                    50: '#edf9fa',
-                    100: '#d2f0f1',
-                    200: '#a9e1e4',
-                    300: '#72cbd0',
-                    400: '#3aafb6',
-                    500: '#1a939b',
-                    600: '#167a81',
-                    700: '#15636a',
-                    800: '#15565a',
-                    900: '#123f42',
-                    950: '#0a2729',
+                    50: '#eef0fa',
+                    100: '#dfe2f4',
+                    200: '#c2c7ea',
+                    300: '#98a1d8',
+                    400: '#6670c0',
+                    500: '#2a3381',
+                    600: '#242c70',
+                    700: '#1f265f',
+                    800: '#1a1f4e',
+                    900: '#141838',
+                    950: '#0b0e22',
                 },
-                // Acento café cálido (#633f2b)
+                // Acento dorado cálido, complementario del azul (botones y detalles)
                 earth: {
-                    50: '#faf6f2',
-                    100: '#f1e7dd',
-                    200: '#e2cdb8',
-                    400: '#b98a66',
-                    500: '#9a6b4b',
-                    600: '#7d5339',
-                    700: '#633f2b',
-                    800: '#4b3021',
-                    900: '#2f1e15',
+                    50: '#fbf7ec',
+                    100: '#f5ecd0',
+                    200: '#ead69e',
+                    300: '#e2bf68',
+                    400: '#d4a945',
+                    500: '#c2902a',
+                    600: '#a57521',
+                    700: '#845b1d',
+                    800: '#6b491d',
+                    900: '#3d2a12',
+                },
+                // Crema cálido para fondos de secciones alternas
+                cream: {
+                    50: '#fdfaf4',
+                    100: '#f8f1e4',
+                    200: '#efe2c8',
+                },
+                // Terracota: acento secundario para variar tarjetas y bloques
+                coral: {
+                    50: '#fdf1ec',
+                    100: '#fbe0d5',
+                    400: '#e0795a',
+                    500: '#cf5f3e',
+                    600: '#b34a2d',
+                    700: '#8f3b25',
                 },
             },
             fontFamily: {

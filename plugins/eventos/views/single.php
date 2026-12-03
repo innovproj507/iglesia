@@ -3,13 +3,13 @@ $place = $event['lugar'] ?: option('address', '');
 $mapUrl = $event['mapa_url'] ?: ($place ? 'https://www.google.com/maps/search/?api=1&query=' . rawurlencode($place) : null);
 ?>
 <?php $this->insert('partials/header', array_merge(get_defined_vars(), ['pageTitle' => $event['title'], 'post' => $event])) ?>
-<?php $this->insert('partials/page-header', ['eyebrow' => $isPast ? 'Evento anterior' : 'Próximo evento', 'heading' => $event['title'], 'subheading' => $event['excerpt'] ?? '']) ?>
+<?php $this->insert('partials/page-header', ['eyebrow' => $isPast ? __('Evento anterior') : __('Próximo evento'), 'heading' => $event['title'], 'subheading' => $event['excerpt'] ?? '']) ?>
 
-<nav class="border-b border-gray-100 bg-white" aria-label="Ruta">
+<nav class="border-b border-gray-100 bg-white" aria-label="<?= $this->e(__('Ruta')) ?>">
     <ol class="container-site flex flex-wrap items-center gap-2 py-3 text-sm text-gray-500">
-        <li><a href="/" class="hover:text-brand-600">Inicio</a></li>
+        <li><a href="/" class="hover:text-brand-600"><?= $this->e(__('Inicio')) ?></a></li>
         <li aria-hidden="true">/</li>
-        <li><a href="/eventos" class="hover:text-brand-600">Próximos eventos</a></li>
+        <li><a href="/eventos" class="hover:text-brand-600"><?= $this->e(__('Próximos eventos')) ?></a></li>
         <li aria-hidden="true">/</li>
         <li class="font-semibold text-gray-800"><?= $this->e($event['title']) ?></li>
     </ol>
@@ -36,10 +36,10 @@ $mapUrl = $event['mapa_url'] ?: ($place ? 'https://www.google.com/maps/search/?a
             <?php endif; ?>
             <div class="grid gap-2">
                 <?php if ($event['calendar_url'] && !$isPast): ?>
-                    <a href="<?= $this->e($event['calendar_url']) ?>" target="_blank" rel="noopener" class="btn-primary w-full">Agregar a mi calendario</a>
+                    <a href="<?= $this->e($event['calendar_url']) ?>" target="_blank" rel="noopener" class="btn-primary w-full"><?= $this->e(__('Agregar a mi calendario')) ?></a>
                 <?php endif; ?>
                 <?php if ($mapUrl): ?>
-                    <a href="<?= $this->e($mapUrl) ?>" target="_blank" rel="noopener" class="btn-ghost w-full">Cómo llegar</a>
+                    <a href="<?= $this->e($mapUrl) ?>" target="_blank" rel="noopener" class="btn-ghost w-full"><?= $this->e(__('Cómo llegar')) ?></a>
                 <?php endif; ?>
             </div>
         </div>
@@ -47,9 +47,9 @@ $mapUrl = $event['mapa_url'] ?: ($place ? 'https://www.google.com/maps/search/?a
 
     <div class="lg:col-span-2 lg:order-1">
         <div class="prose prose-lg prose-a:text-brand-600 max-w-none">
-            <?= trim(strip_tags($event['content'] ?? '')) !== '' ? $event['content'] : '<p>Pronto compartiremos más detalles de este evento.</p>' ?>
+            <?= trim(strip_tags($event['content'] ?? '')) !== '' ? $event['content'] : '<p>' . $this->e(__('Pronto compartiremos más detalles de este evento.')) . '</p>' ?>
         </div>
-        <a href="/eventos" class="mt-12 inline-block font-bold text-brand-600 hover:text-brand-700">← Todos los eventos</a>
+        <a href="/eventos" class="mt-12 inline-block font-bold text-brand-600 hover:text-brand-700">← <?= $this->e(__('Todos los eventos')) ?></a>
     </div>
 </article>
 <?php do_action('front.after_content', $event) ?>

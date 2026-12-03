@@ -5,7 +5,7 @@
     </svg>
     <div class="container-site py-16 sm:py-20 <?= ($center ?? true) ? 'text-center' : '' ?>">
         <?php if (!empty($eyebrow)): ?>
-            <span class="eyebrow text-brand-300"><?= $this->e($eyebrow) ?></span>
+            <span class="eyebrow text-earth-300"><?= $this->e($eyebrow) ?></span>
         <?php endif; ?>
         <h1 class="mt-2 mx-auto max-w-4xl text-3xl font-extrabold tracking-tight sm:text-5xl"><?= $this->e($heading ?? '') ?></h1>
         <?php if (!empty($subheading)): ?>

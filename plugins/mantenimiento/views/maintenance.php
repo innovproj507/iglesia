@@ -7,13 +7,13 @@ $address = option('address');
 $hasPartial = fn (string $name) => $this->engine->exists($name);
 ?>
 <!DOCTYPE html>
-<html lang="es">
+<html lang="<?= $this->e(locale()) ?>">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="robots" content="noindex">
     <title><?= $this->e($title) ?> · <?= $this->e($siteTitle) ?></title>
-    <meta name="theme-color" content="#0a2729">
+    <meta name="theme-color" content="#0b0e22">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;1,500&family=Raleway:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -48,9 +48,9 @@ $hasPartial = fn (string $name) => $this->engine->exists($name);
 
         <?php if ($until): ?>
             <div class="animate-fade-up [animation-delay:450ms] mt-12" id="countdown" data-until="<?= $this->e($until) ?>">
-                <p class="mb-4 text-xs font-bold uppercase tracking-[0.25em] text-brand-300">Volvemos en</p>
+                <p class="mb-4 text-xs font-bold uppercase tracking-[0.25em] text-brand-300"><?= $this->e(__('Volvemos en')) ?></p>
                 <div class="flex justify-center gap-3 sm:gap-4">
-                    <?php foreach (['d' => 'días', 'h' => 'horas', 'm' => 'min', 's' => 'seg'] as $key => $label): ?>
+                    <?php foreach (['d' => __('días'), 'h' => __('horas'), 'm' => __('min'), 's' => __('seg')] as $key => $label): ?>
                         <div class="w-20 rounded-2xl border border-white/10 bg-white/10 py-4 backdrop-blur sm:w-24">
                             <span data-unit="<?= $key ?>" class="block text-3xl font-extrabold lining-nums tabular-nums sm:text-4xl">--</span>
                             <span class="text-[11px] font-semibold uppercase tracking-wider text-brand-200"><?= $label ?></span>
@@ -63,7 +63,7 @@ $hasPartial = fn (string $name) => $this->engine->exists($name);
         <?php if ($showContact): ?>
             <?php if ($schedule): ?>
                 <div class="animate-fade-up [animation-delay:600ms] mt-14 max-w-3xl">
-                    <p class="mb-4 text-sm text-brand-100/80">Mientras tanto, ¡te esperamos en persona!</p>
+                    <p class="mb-4 text-sm text-brand-100/80"><?= $this->e(__('Mientras tanto, ¡te esperamos en persona!')) ?></p>
                     <ul class="flex flex-wrap justify-center gap-3">
                         <?php foreach ($schedule as $item): ?>
                             <li class="rounded-xl border border-white/10 bg-white/10 px-4 py-2.5 text-sm backdrop-blur">

@@ -41,6 +41,30 @@ if ($post && $post['status'] === 'published') {
             </div>
         </div>
 
+        <?php $english = $post ? app(\Cms\Content\PostRepository::class)->allMeta((int) $post['id']) : []; ?>
+        <details class="card group p-6" <?= trim((string) ($english['content_en'] ?? '')) === '' && trim((string) ($english['title_en'] ?? '')) === '' ? '' : 'open' ?>>
+            <summary class="flex cursor-pointer list-none items-center justify-between gap-3">
+                <span class="card-title"><span class="grid h-8 w-8 place-items-center rounded-lg bg-sky-50 text-xs font-extrabold text-sky-600 dark:bg-sky-500/10">EN</span> Versión en inglés</span>
+                <span class="text-xs text-gray-400 group-open:hidden">Opcional · se muestra en /en<?= $post ? '/' . $this->e($post['slug']) : '' ?></span>
+            </summary>
+            <input type="hidden" name="i18n_present" value="1">
+            <div class="mt-5 space-y-5">
+                <p class="hint !mt-0">Si dejas un campo vacío, la versión en inglés del sitio mostrará el texto en español.</p>
+                <div>
+                    <label class="label" for="title_en">Title</label>
+                    <input id="title_en" type="text" name="title_en" value="<?= $this->e($english['title_en'] ?? '') ?>" class="input font-semibold">
+                </div>
+                <div>
+                    <label class="label" for="content_en">Content</label>
+                    <textarea id="content_en" name="content_en" rows="12" class="input font-mono text-[13px] leading-relaxed"><?= $this->e($english['content_en'] ?? '') ?></textarea>
+                </div>
+                <div>
+                    <label class="label" for="excerpt_en">Excerpt</label>
+                    <textarea id="excerpt_en" name="excerpt_en" rows="2" class="input"><?= $this->e($english['excerpt_en'] ?? '') ?></textarea>
+                </div>
+            </div>
+        </details>
+
         <?php if ($post): ?>
             <?php do_action('admin.post.edit.meta_boxes', $post); ?>
         <?php endif; ?>

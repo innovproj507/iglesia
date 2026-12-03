@@ -1,0 +1,10 @@
+{
+    "slug": "pasos",
+    "name": "Próximos pasos",
+    "version": "1.0.0",
+    "description": "Formularios de Próximos pasos (oración, conocer a Jesús, bautismo, servir…). Se abren en una ventana desde cada página y las solicitudes quedan en el panel para que los hermanos contacten a cada persona.",
+    "author": "Iglesia CMS",
+    "main": "Pasos.php",
+    "namespace": "Plugins\\Pasos\\",
+    "requires": { "php": ">=8.1", "core": ">=1.0.0" }
+}

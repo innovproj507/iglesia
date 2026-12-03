@@ -33,7 +33,7 @@
     }
 
     .btn-primary {
-        @apply btn bg-brand-500 text-white shadow-lg shadow-brand-500/25 hover:bg-brand-600 hover:-translate-y-0.5;
+        @apply btn bg-earth-400 text-brand-900 shadow-lg shadow-earth-500/25 hover:bg-earth-300 hover:-translate-y-0.5;
     }
 
     .btn-outline {
@@ -45,7 +45,7 @@
     }
 
     .eyebrow {
-        @apply inline-block text-xs font-bold uppercase tracking-[0.2em] text-brand-500;
+        @apply inline-block text-xs font-bold uppercase tracking-[0.2em] text-coral-600;
     }
 
     .section-title {
@@ -82,6 +82,11 @@
         @apply text-earth-700;
     }
 
+    /* Página Visítanos: tarjetas numeradas de "Qué esperar" (contenido editable en el admin) */
+    .visit-content {
+        @apply mx-auto max-w-6xl text-lg leading-relaxed text-gray-600;
+    }
+
     /* Revelado al hacer scroll (ver app.js) */
     .reveal {
         @apply opacity-0 translate-y-6 transition duration-700 ease-out;
@@ -90,6 +95,35 @@
     .reveal.is-visible {
         @apply opacity-100 translate-y-0;
     }
+}
+
+/* Visítanos: tarjetas numeradas de "Qué esperar". Fuera de @layer porque la clase
+   vive en el contenido de la base de datos y Tailwind la eliminaría. */
+.visit-content > p {
+    @apply mx-auto mb-4 max-w-3xl text-center;
+}
+
+.visit-expect {
+    @apply grid gap-6 sm:grid-cols-2 lg:grid-cols-3;
+    counter-reset: paso;
+}
+
+.visit-expect article {
+    @apply relative rounded-3xl bg-white p-7 pt-20 shadow-sm ring-1 ring-black/5 transition duration-300 hover:-translate-y-1 hover:shadow-xl;
+    counter-increment: paso;
+}
+
+.visit-expect article::before {
+    @apply absolute left-7 top-6 font-serif text-4xl italic text-earth-400;
+    content: counter(paso, decimal-leading-zero);
+}
+
+.visit-expect h3 {
+    @apply text-xl font-bold text-gray-900;
+}
+
+.visit-expect p {
+    @apply mt-2 text-base leading-relaxed text-gray-600;
 }
 
 @media (prefers-reduced-motion: reduce) {

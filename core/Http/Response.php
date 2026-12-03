@@ -33,6 +33,24 @@ class Response
         return new self($body, 404, ['Content-Type' => 'text/html; charset=UTF-8']);
     }
 
+    public function body(): string
+    {
+        return $this->body;
+    }
+
+    public function withBody(string $body): self
+    {
+        $clone = clone $this;
+        $clone->body = $body;
+
+        return $clone;
+    }
+
+    public function isHtml(): bool
+    {
+        return str_starts_with(strtolower($this->headers['Content-Type'] ?? 'text/html'), 'text/html');
+    }
+
     public function send(): void
     {
         http_response_code($this->status);

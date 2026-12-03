@@ -1,0 +1,10 @@
+{
+    "slug": "ministerios",
+    "name": "Ministerios",
+    "version": "1.0.0",
+    "description": "Páginas de ministerio con líder y colaboradores (con foto), carrusel de fotos y los próximos eventos de cada ministerio.",
+    "author": "Iglesia CMS",
+    "main": "Ministerios.php",
+    "namespace": "Plugins\\Ministerios\\",
+    "requires": { "php": ">=8.1", "core": ">=1.0.0" }
+}

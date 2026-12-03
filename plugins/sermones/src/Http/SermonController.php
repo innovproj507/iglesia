@@ -56,7 +56,7 @@ class SermonController
         $meta = $this->posts->allMeta((int) $post['id']);
         $series = $this->terms->termsForPost((int) $post['id'], 'sermon_series');
 
-        return array_merge($post, [
+        return array_merge(translate_post($post), [
             'predicador' => $meta['predicador'] ?? '',
             'audio_url' => $meta['audio_url'] ?? '',
             'video_url' => $meta['video_url'] ?? '',

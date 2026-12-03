@@ -46,7 +46,9 @@ class Galeria implements PluginInterface
             $items = self::media(self::ids((int) $post['id']));
 
             if ($items) {
-                echo view('galeria::gallery', ['items' => $items, 'title' => $post['title'] ?? '']);
+                // 'grid' (cuadrícula) o 'reel' (carrusel horizontal); otros plugins pueden cambiarlo
+                $layout = apply_filters('galeria.layout', 'grid', $post);
+                echo view('galeria::gallery', ['items' => $items, 'title' => $post['title'] ?? '', 'layout' => $layout]);
             }
         }, 10, 1);
     }

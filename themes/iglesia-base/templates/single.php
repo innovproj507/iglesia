@@ -10,7 +10,7 @@
     <?php endif; ?>
     <div class="prose prose-lg prose-headings:font-bold prose-a:text-brand-600 prose-blockquote:border-brand-400 mx-auto max-w-3xl"><?= $post['content'] ?></div>
     <div class="mx-auto mt-16 max-w-3xl border-t border-gray-100 pt-8">
-        <a href="/blog" class="font-bold text-brand-600 hover:text-brand-700">← Volver a noticias</a>
+        <a href="/blog" class="font-bold text-brand-600 hover:text-brand-700">← <?= $this->e(__('Volver a noticias')) ?></a>
     </div>
 </article>
 <?php do_action('front.after_content', $post) ?>

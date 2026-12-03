@@ -8,6 +8,8 @@ class OptionsRepository
 {
     private array $cache = [];
     private bool $loaded = false;
+    /** Opciones que no existen (evita repetir la consulta en cada llamada). */
+    private array $missing = [];
 
     public function __construct(private Connection $connection)
     {
@@ -34,9 +36,15 @@ class OptionsRepository
             return $this->cache[$name];
         }
 
+        if (isset($this->missing[$name])) {
+            return $default;
+        }
+
         $value = $this->connection->get('options', 'option_value', ['option_name' => $name]);
 
         if ($value === null) {
+            $this->missing[$name] = true;
+
             return $default;
         }
 
@@ -59,6 +67,7 @@ class OptionsRepository
         }
 
         $this->cache[$name] = $value;
+        unset($this->missing[$name]);
     }
 
     private function encode(mixed $value): string

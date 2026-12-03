@@ -25,9 +25,9 @@ class FrontController
     {
         $template = $this->themes->resolveHome() ?? '404';
 
-        $recentPosts = $this->posts->paginate('post', 1, 6, 'published')['items'];
+        $recentPosts = array_map('translate_post', $this->posts->paginate('post', 1, 6, 'published')['items']);
         $recentSermons = array_map(
-            fn ($sermon) => array_merge($sermon, array_intersect_key(
+            fn ($sermon) => array_merge(translate_post($sermon), array_intersect_key(
                 $this->posts->allMeta((int) $sermon['id']),
                 array_flip(['predicador', 'video_url', 'audio_url', 'fecha_servicio'])
             )),
@@ -49,7 +49,7 @@ class FrontController
         $result = $this->posts->paginate($type, $page, $perPage, 'published');
 
         return Response::html($this->view->render($template, array_merge($this->sharedData(), [
-            'posts' => $result['items'],
+            'posts' => array_map('translate_post', $result['items']),
             'page' => $page,
             'total' => $result['total'],
             'perPage' => $perPage,
@@ -77,6 +77,8 @@ class FrontController
 
     private function renderSingle(array $post, string $postType): Response
     {
+        $post = translate_post($post);
+
         $templateName = $postType === 'page'
             ? $this->themes->resolvePage($post['slug'])
             : $this->themes->resolveSingle($postType, $post['slug']);

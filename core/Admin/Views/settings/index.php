@@ -22,7 +22,7 @@
                         <?php if ($logo): ?>
                             <span class="grid h-12 w-28 shrink-0 place-items-center rounded-xl bg-gray-50 p-2 dark:bg-white"><img src="<?= $this->e($logo) ?>" alt="" class="max-h-full"></span>
                         <?php endif; ?>
-                        <input type="text" name="logo" value="<?= $this->e($logo) ?>" placeholder="/assets/brand/logo.png" class="input">
+                        <input type="text" name="logo" value="<?= $this->e($logo) ?>" placeholder="/assets/brand/logo.svg" class="input">
                     </div>
                 </div>
             </div>
@@ -55,7 +55,21 @@
             <h2 class="card-title mb-5"><span class="grid h-8 w-8 place-items-center rounded-lg bg-earth-50 text-earth-600 dark:bg-earth-500/10"><?= $icon('clock', 'h-4 w-4') ?></span> Horarios</h2>
             <label class="label">Reuniones (una por línea)</label>
             <textarea name="service_times" rows="4" class="input font-mono text-[13px]"><?= $this->e(implode("\n", $serviceTimes)) ?></textarea>
-            <p class="hint">Formato: <code class="rounded bg-gray-100 px-1 dark:bg-slate-800">Título | Horario | Día</code> — ej. <code class="rounded bg-gray-100 px-1 dark:bg-slate-800">Culto principal | 11:00 AM | Todos los domingos</code>. El día alimenta el calendario del panel.</p>
+            <p class="hint">Formato: <code class="rounded bg-gray-100 px-1 dark:bg-slate-800">Título | Horario | Día</code> — ej. <code class="rounded bg-gray-100 px-1 dark:bg-slate-800">Culto de adoración | 10:30 AM – 12:00 MD | Todos los domingos</code>. El día alimenta el calendario del panel.</p>
+        </section>
+
+        <section class="card p-6">
+            <h2 class="card-title mb-1"><span class="grid h-8 w-8 place-items-center rounded-lg bg-sky-50 text-xs font-extrabold text-sky-600 dark:bg-sky-500/10">EN</span> Versión en inglés</h2>
+            <p class="hint mb-5">Textos que se muestran en <code class="rounded bg-gray-100 px-1 dark:bg-slate-800">/en</code>. Si quedan vacíos se usa el español.</p>
+            <div class="space-y-4">
+                <div><label class="label">Tagline</label><input type="text" name="tagline_en" value="<?= $this->e($english['tagline_en']) ?>" class="input"></div>
+                <div><label class="label">Welcome text</label><textarea name="welcome_text_en" rows="4" class="input"><?= $this->e($english['welcome_text_en']) ?></textarea></div>
+                <div>
+                    <label class="label">Service times (one per line)</label>
+                    <textarea name="service_times_en" rows="3" class="input font-mono text-[13px]"><?= $this->e(implode("\n", $english['service_times_en'])) ?></textarea>
+                    <p class="hint">Mismo formato: <code class="rounded bg-gray-100 px-1 dark:bg-slate-800">Worship service | 10:30 AM – 12:00 PM | Every Sunday</code></p>
+                </div>
+            </div>
         </section>
     </div>
 

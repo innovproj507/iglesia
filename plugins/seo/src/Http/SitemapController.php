@@ -52,6 +52,12 @@ class SitemapController
             }
         }
 
+        // Versión en inglés de cada URL (/en/…)
+        foreach ($urls as $url) {
+            $path = substr($url['loc'], strlen($base)) ?: '/';
+            $urls[] = ['loc' => $base . \Cms\Support\Locale::url($path, 'en'), 'lastmod' => $url['lastmod'], 'priority' => $url['priority']];
+        }
+
         $xml = '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
 
         foreach ($urls as $url) {

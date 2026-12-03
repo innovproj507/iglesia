@@ -2,7 +2,7 @@
 <?php $this->insert('partials/hero', get_defined_vars()) ?>
 
 <?php
-$welcomeText = option('welcome_text') ?: "Somos una familia de fe que cree que Dios transforma vidas a través de Su Palabra y de una comunidad que se cuida mutuamente.\n\nNo importa de dónde vengas ni en qué etapa estés: aquí encontrarás un lugar para crecer y descubrir el propósito que Dios tiene para ti.";
+$welcomeText = option('welcome_text') ?: __("Somos una familia de fe que cree que Dios transforma vidas a través de Su Palabra y de una comunidad que se cuida mutuamente.\n\nNo importa de dónde vengas ni en qué etapa estés: aquí encontrarás un lugar para crecer y descubrir el propósito que Dios tiene para ti.");
 $welcomeImages = option_array('welcome_images');
 $mission = option('mission');
 $missionQuote = option('mission_quote');
@@ -25,16 +25,16 @@ $icons = [
 <section id="bienvenida" class="relative scroll-mt-24 py-24 sm:py-28">
     <div class="container-site grid items-center gap-16 lg:grid-cols-2">
         <div class="reveal">
-            <span class="eyebrow">Bienvenidos</span>
-            <h2 class="section-title mt-3">Un lugar donde puedes <span class="font-serif italic font-medium text-brand-600">encontrarte con Jesús</span></h2>
+            <span class="eyebrow"><?= $this->e(__('Bienvenidos')) ?></span>
+            <h2 class="section-title mt-3"><?= $this->e(__('Un lugar donde puedes')) ?> <span class="font-serif italic font-medium text-brand-600"><?= $this->e(__('encontrarte con Jesús')) ?></span></h2>
             <div class="mt-6 space-y-4 text-lg leading-relaxed text-gray-600">
                 <?php foreach (preg_split('/\R{2,}/', trim($welcomeText)) as $paragraph): ?>
                     <p><?= nl2br($this->e($paragraph)) ?></p>
                 <?php endforeach; ?>
             </div>
             <div class="mt-8 flex flex-wrap gap-4">
-                <a href="#horarios" class="btn-primary">Ver horarios</a>
-                <a href="/congregacion" class="btn-ghost">Conócenos</a>
+                <a href="#horarios" class="btn-primary"><?= $this->e(__('Ver horarios')) ?></a>
+                <a href="/congregacion" class="btn-ghost"><?= $this->e(__('Conócenos')) ?></a>
             </div>
         </div>
 
@@ -45,13 +45,13 @@ $icons = [
                 <?php if (!empty($welcomeImages[2])): ?>
                     <img src="<?= $this->e($welcomeImages[2]) ?>" alt="" loading="lazy" class="aspect-[4/3] w-full rounded-3xl object-cover shadow-lg">
                 <?php else: ?>
-                    <div class="grid aspect-[4/3] place-items-center rounded-3xl bg-earth-700 p-4 text-center text-earth-50">
-                        <p class="font-serif text-lg italic">Una familia que ama</p>
+                    <div class="grid aspect-[4/3] place-items-center rounded-3xl bg-brand-800 p-4 text-center text-brand-50">
+                        <p class="font-serif text-lg italic"><?= $this->e(__('Una familia que ama')) ?></p>
                     </div>
                 <?php endif; ?>
                 <div class="absolute -left-4 top-6 hidden rounded-2xl bg-white px-5 py-4 shadow-xl sm:block">
-                    <p class="text-xs font-bold uppercase tracking-widest text-brand-500">Domingos</p>
-                    <p class="text-lg font-extrabold text-gray-900">¡Te esperamos!</p>
+                    <p class="text-xs font-bold uppercase tracking-widest text-coral-600"><?= $this->e(__('Domingos')) ?></p>
+                    <p class="text-lg font-extrabold text-gray-900"><?= $this->e(__('¡Te esperamos!')) ?></p>
                 </div>
             </div>
         <?php endif; ?>
@@ -60,16 +60,16 @@ $icons = [
 
 <?php if ($mission): ?>
 <!-- Misión -->
-<section class="relative isolate overflow-hidden bg-earth-700 py-20 text-earth-50">
+<section class="relative isolate overflow-hidden bg-cream-100 py-20 text-brand-900">
     <svg class="absolute inset-0 -z-10 h-full w-full opacity-[0.05]" aria-hidden="true">
-        <defs><pattern id="mission-cross" width="56" height="56" patternUnits="userSpaceOnUse"><path d="M28 16v24M20 24h16" stroke="white" stroke-width="2" fill="none"/></pattern></defs>
+        <defs><pattern id="mission-cross" width="56" height="56" patternUnits="userSpaceOnUse"><path d="M28 16v24M20 24h16" stroke="#2a3381" stroke-width="2" fill="none"/></pattern></defs>
         <rect width="100%" height="100%" fill="url(#mission-cross)"/>
     </svg>
     <div class="container-site reveal mx-auto max-w-4xl text-center">
-        <span class="eyebrow text-earth-200">Nuestra misión</span>
-        <p class="mt-6 text-2xl font-semibold leading-relaxed text-white sm:text-3xl"><?= $this->e($mission) ?></p>
+        <span class="eyebrow"><?= $this->e(__('Nuestra misión')) ?></span>
+        <p class="mt-6 text-2xl font-semibold leading-relaxed text-brand-800 sm:text-3xl"><?= $this->e($mission) ?></p>
         <?php if ($missionQuote): ?>
-            <p class="mt-8 font-serif text-xl italic text-earth-200">“<?= $this->e($missionQuote) ?>”</p>
+            <p class="mt-8 font-serif text-xl italic text-earth-700">“<?= $this->e($missionQuote) ?>”</p>
         <?php endif; ?>
     </div>
 </section>
@@ -80,13 +80,13 @@ $icons = [
 <section class="py-24">
     <div class="container-site">
         <div class="reveal mx-auto mb-14 max-w-2xl text-center">
-            <span class="eyebrow">Lo que nos define</span>
-            <h2 class="section-title mt-3">Quiénes somos</h2>
+            <span class="eyebrow"><?= $this->e(__('Lo que nos define')) ?></span>
+            <h2 class="section-title mt-3"><?= $this->e(__('Quiénes somos')) ?></h2>
         </div>
         <div class="grid gap-6 md:grid-cols-2 lg:grid-cols-6">
             <?php foreach ($pillars as $i => $pillar): ?>
                 <article class="reveal group relative flex flex-col rounded-3xl bg-white p-8 shadow-sm ring-1 ring-gray-100 transition hover:-translate-y-1 hover:shadow-xl lg:col-span-2 <?= ($i === 3 && count($pillars) === 5) ? 'lg:col-start-2' : '' ?>" style="transition-delay: <?= ($i % 3) * 100 ?>ms">
-                    <span class="mb-6 grid h-14 w-14 place-items-center rounded-2xl bg-brand-50 text-brand-600 transition group-hover:bg-brand-500 group-hover:text-white">
+                    <span class="mb-6 grid h-14 w-14 place-items-center rounded-2xl bg-earth-50 text-earth-700 transition group-hover:bg-earth-400 group-hover:text-brand-900">
                         <svg class="h-7 w-7" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.6"><path stroke-linecap="round" stroke-linejoin="round" d="<?= $icons[$i % count($icons)] ?>"/></svg>
                     </span>
                     <h3 class="text-xl font-bold text-gray-900"><?= $this->e($pillar['title'] ?? '') ?></h3>
@@ -112,11 +112,11 @@ $icons = [
 
 <?php if ($nextSteps): ?>
 <!-- Próximos pasos -->
-<section class="bg-gradient-to-b from-brand-50/70 to-white py-24">
+<section class="bg-gradient-to-b from-cream-100 to-cream-50 py-24">
     <div class="container-site">
         <div class="reveal mb-12 text-center">
-            <span class="eyebrow">Da tu siguiente paso</span>
-            <h2 class="section-title mt-3">Crece con nosotros</h2>
+            <span class="eyebrow"><?= $this->e(__('Da tu siguiente paso')) ?></span>
+            <h2 class="section-title mt-3"><?= $this->e(__('Crece con nosotros')) ?></h2>
         </div>
         <div class="grid gap-8 md:grid-cols-3">
             <?php foreach ($nextSteps as $i => $step): ?>
@@ -127,8 +127,8 @@ $icons = [
                     <div class="absolute inset-0 -z-10 bg-gradient-to-t from-brand-950/95 via-brand-950/40 to-transparent"></div>
                     <h3 class="text-2xl font-bold"><?= $this->e($step['title'] ?? '') ?></h3>
                     <p class="mt-2 text-sm leading-relaxed text-white/80"><?= $this->e($step['text'] ?? '') ?></p>
-                    <span class="mt-5 inline-flex items-center gap-2 text-sm font-bold text-brand-200">
-                        <?= $this->e($step['cta'] ?? 'Saber más') ?> <span class="transition group-hover:translate-x-1">→</span>
+                    <span class="mt-5 inline-flex items-center gap-2 text-sm font-bold text-earth-300">
+                        <?= $this->e($step['cta'] ?? __('Saber más')) ?> <span class="transition group-hover:translate-x-1">→</span>
                     </span>
                 </a>
             <?php endforeach; ?>
@@ -143,10 +143,10 @@ $icons = [
     <div class="container-site">
         <div class="reveal mb-12 flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-end">
             <div>
-                <span class="eyebrow">Lo más reciente</span>
-                <h2 class="section-title mt-3">Mensaje de la semana</h2>
+                <span class="eyebrow"><?= $this->e(__('Lo más reciente')) ?></span>
+                <h2 class="section-title mt-3"><?= $this->e(__('Mensaje de la semana')) ?></h2>
             </div>
-            <a href="/sermones" class="btn-ghost">Todos los sermones</a>
+            <a href="/sermones" class="btn-ghost"><?= $this->e(__('Todos los sermones')) ?></a>
         </div>
         <?php
         $featuredImage = post_image($featured);
@@ -181,11 +181,11 @@ $icons = [
                                 <span class="grid h-12 w-12 place-items-center rounded-full bg-earth-100 font-bold text-earth-700"><?= $this->e($initials) ?></span>
                                 <span>
                                     <span class="block font-bold text-gray-900"><?= $this->e($preacher) ?></span>
-                                    <span class="block text-xs text-gray-500">Predicador</span>
+                                    <span class="block text-xs text-gray-500"><?= $this->e(__('Predicador')) ?></span>
                                 </span>
                             </div>
                         <?php endif; ?>
-                        <a href="/sermones/<?= $this->e($featured['slug']) ?>" class="btn-primary">Ver ahora</a>
+                        <a href="/sermones/<?= $this->e($featured['slug']) ?>" class="btn-primary"><?= $this->e(__('Ver ahora')) ?></a>
                     </div>
                 </div>
             </article>
@@ -205,9 +205,9 @@ $icons = [
                         </span>
                     </a>
                 <?php endforeach; ?>
-                <div class="reveal mt-auto rounded-2xl bg-earth-700 p-6 text-earth-50">
-                    <p class="font-serif text-lg italic leading-relaxed">“Así que la fe es por el oír, y el oír, por la palabra de Dios.”</p>
-                    <p class="mt-3 text-xs font-bold uppercase tracking-widest text-earth-200">Romanos 10:17</p>
+                <div class="reveal mt-auto rounded-2xl bg-coral-600 p-6 text-white">
+                    <p class="font-serif text-lg italic leading-relaxed">“<?= $this->e(__('Así que la fe es por el oír, y el oír, por la palabra de Dios.')) ?>”</p>
+                    <p class="mt-3 text-xs font-bold uppercase tracking-widest text-coral-100"><?= $this->e(__('Romanos 10:17')) ?></p>
                 </div>
             </div>
         </div>
@@ -220,8 +220,8 @@ $icons = [
 <section class="py-24">
     <div class="container-site">
         <div class="reveal mb-12 text-center">
-            <span class="eyebrow">Noticias</span>
-            <h2 class="section-title mt-3">Lo último en nuestra iglesia</h2>
+            <span class="eyebrow"><?= $this->e(__('Noticias')) ?></span>
+            <h2 class="section-title mt-3"><?= $this->e(__('Lo último en nuestra iglesia')) ?></h2>
         </div>
         <div class="grid grid-cols-1 gap-8 sm:grid-cols-2 lg:grid-cols-3">
             <?php foreach ($recentPosts as $post): ?>
@@ -229,7 +229,7 @@ $icons = [
             <?php endforeach; ?>
         </div>
         <div class="mt-12 text-center">
-            <a href="/blog" class="btn-ghost">Ver todas las noticias</a>
+            <a href="/blog" class="btn-ghost"><?= $this->e(__('Ver todas las noticias')) ?></a>
         </div>
     </div>
 </section>
@@ -241,17 +241,17 @@ $icons = [
 <!-- Redes -->
 <section class="py-24">
     <div class="container-site">
-        <div class="reveal relative isolate overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-500 via-brand-700 to-earth-700 px-8 py-16 text-center text-white shadow-2xl sm:px-16">
+        <div class="reveal relative isolate overflow-hidden rounded-[2rem] bg-gradient-to-br from-coral-500 via-coral-600 to-coral-700 px-8 py-16 text-center text-white shadow-2xl sm:px-16">
             <div class="absolute -right-20 -top-20 -z-10 h-72 w-72 rounded-full bg-white/10 blur-2xl"></div>
             <span class="mx-auto mb-6 grid h-16 w-16 place-items-center rounded-2xl bg-white/15 backdrop-blur">
                 <?php $this->insert('partials/social-icons', ['socialLinks' => ['instagram' => $instagram], 'size' => 'h-8 w-8', 'class' => 'text-white']) ?>
             </span>
-            <h2 class="text-3xl font-bold sm:text-4xl">Mantente conectado</h2>
+            <h2 class="text-3xl font-bold sm:text-4xl"><?= $this->e(__('Mantente conectado')) ?></h2>
             <p class="mx-auto mt-4 max-w-2xl text-lg text-white/85">
-                Compartimos momentos de adoración, reflexiones diarias y actualizaciones de nuestros eventos.
-                Síguenos en <strong>@<?= $this->e(trim((string) parse_url($instagram, PHP_URL_PATH), '/')) ?></strong>.
+                <?= $this->e(__('Compartimos momentos de adoración, reflexiones diarias y actualizaciones de nuestros eventos.')) ?>
+                <?= $this->e(__('Síguenos en')) ?> <strong>@<?= $this->e(trim((string) parse_url($instagram, PHP_URL_PATH), '/')) ?></strong>.
             </p>
-            <a href="<?= $this->e($instagram) ?>" target="_blank" rel="noopener" class="btn mt-8 bg-white text-brand-800 hover:bg-brand-50">Síguenos en Instagram</a>
+            <a href="<?= $this->e($instagram) ?>" target="_blank" rel="noopener" class="btn mt-8 bg-white text-coral-700 hover:bg-coral-50"><?= $this->e(__('Síguenos en Instagram')) ?></a>
         </div>
     </div>
 </section>

@@ -31,6 +31,9 @@ class MetropolitanaContentSeeder
         'Clases virtuales | 7:00 – 8:00 PM | Miércoles y viernes · Zoom y FB Live',
     ];
 
+    public const SEO_DESCRIPTION = 'Iglesia de Cristo en Panamá (Milla 8.1). Cada domingo: oración 9:00 AM, clases bíblicas 9:30 AM y culto 10:30 AM. Ven tal como eres, te esperamos.';
+    public const SEO_DESCRIPTION_EN = 'Church of Christ in Panama City (Milla 8.1). Every Sunday: prayer 9:00 AM, Bible classes 9:30 AM and worship 10:30 AM. Come as you are, we are waiting for you.';
+
     public const SCHEDULE_EN = [
         'Group prayer | 9:00 – 9:25 AM | Every Sunday',
         'Bible classes | 9:30 – 10:25 AM | Every Sunday',
@@ -62,12 +65,24 @@ class MetropolitanaContentSeeder
         $this->seedEnglish($overwriteEnglish);
         $this->seedSchedule();
 
-        // Plugins del sitio: ministerios (equipo, fotos y eventos) y visitas (formulario "Planifica tu visita")
+        // Plugins de los que depende el sitio (el menú enlaza a /eventos, /sermones, etc.)
         $plugins = app(\Cms\Plugins\PluginManager::class);
 
-        foreach (['ministerios', 'visitas', 'pasos'] as $slug) {
+        foreach (['seo', 'sermones', 'eventos', 'galeria', 'ministerios', 'visitas', 'pasos'] as $slug) {
             if ($plugins->manifest($slug) && !$plugins->isActive($slug)) {
                 $plugins->activate($slug);
+            }
+        }
+
+        // Descripción para Google: solo reemplaza la genérica (el lema), no una escrita en Admin → SEO.
+        $descriptions = [
+            'seo_default_description' => [self::SEO_DESCRIPTION, ['Un lugar donde puedes encontrarte con Jesús']],
+            'seo_default_description_en' => [self::SEO_DESCRIPTION_EN, ['A place where you can meet Jesus']],
+        ];
+
+        foreach ($descriptions as $name => [$text, $generic]) {
+            if (in_array($this->options->get($name), array_merge([null, ''], $generic), true)) {
+                $this->options->set($name, $text);
             }
         }
 

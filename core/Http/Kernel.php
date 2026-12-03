@@ -81,7 +81,13 @@ class Kernel
         header('X-Content-Type-Options: nosniff');
         header('X-Frame-Options: SAMEORIGIN');
         header('Referrer-Policy: strict-origin-when-cross-origin');
-        header("Content-Security-Policy: frame-ancestors 'self'");
+        header("Content-Security-Policy: frame-ancestors 'self'; base-uri 'self'; object-src 'none'; form-action 'self'");
+        header('Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=()');
         header_remove('X-Powered-By');
+
+        // Una vez en HTTPS, el navegador no vuelve a intentar HTTP (1 año)
+        if (self::isHttps()) {
+            header('Strict-Transport-Security: max-age=31536000');
+        }
     }
 }

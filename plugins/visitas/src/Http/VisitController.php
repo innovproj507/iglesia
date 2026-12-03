@@ -4,6 +4,7 @@ namespace Plugins\Visitas\Http;
 
 use Cms\Http\Request;
 use Cms\Http\Response;
+use Cms\Support\Throttle;
 use Plugins\Visitas\Visitas;
 
 class VisitController
@@ -50,7 +51,8 @@ class VisitController
             $errors['visit_date'] = __('Elige una fecha de hoy en adelante.');
         }
 
-        if (!$errors && time() - (int) ($_SESSION['visit_last'] ?? 0) < self::THROTTLE) {
+        // Por navegador (sesión) y por IP: máximo 8 solicitudes por hora entre todos los formularios públicos
+        if (!$errors && (time() - (int) ($_SESSION['visit_last'] ?? 0) < self::THROTTLE || Throttle::tooMany('forms:' . Throttle::ip(), 8, 3600))) {
             $errors['form'] = __('Ya recibimos tu solicitud hace un momento. Espera unos segundos para enviar otra.');
         }
 
@@ -74,6 +76,7 @@ class VisitController
         ]);
 
         $_SESSION['visit_last'] = time();
+        Throttle::hit('forms:' . Throttle::ip(), 3600);
         $_SESSION[Visitas::SESSION_KEY] = ['ok' => $old['name']];
         $this->notify($old);
 

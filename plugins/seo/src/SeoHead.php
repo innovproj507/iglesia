@@ -31,7 +31,9 @@ class SeoHead
     public static function baseUrl(): string
     {
         $https = ($_SERVER['HTTPS'] ?? '') === 'on' || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
-        $host = $_SERVER['HTTP_X_FORWARDED_HOST'] ?? $_SERVER['HTTP_HOST'] ?? parse_url((string) ($_ENV['APP_URL'] ?? ''), PHP_URL_HOST) ?? 'localhost';
+        // Sin X-Forwarded-Host (cualquiera puede enviarla) y sin "www." para que las URL canónicas sean siempre las mismas
+        $host = strtolower((string) ($_SERVER['HTTP_HOST'] ?? parse_url((string) ($_ENV['APP_URL'] ?? ''), PHP_URL_HOST) ?? 'localhost'));
+        $host = preg_match('/^[a-z0-9.-]+(:\d+)?$/', $host) ? preg_replace('/^www\./', '', $host) : 'localhost';
 
         return ($https ? 'https' : 'http') . '://' . $host;
     }
@@ -175,7 +177,33 @@ class SeoHead
             'sameAs' => array_values(array_filter(option_array('social_links'))) ?: null,
         ]);
 
-        $graph = [$church, ['@type' => 'WebSite', '@id' => $base . '/#sitio', 'url' => $base . '/', 'name' => option('site_title', ''), 'publisher' => ['@id' => $base . '/#iglesia'], 'inLanguage' => 'es']];
+        $graph = [$church, ['@type' => 'WebSite', '@id' => $base . '/#sitio', 'url' => $base . '/', 'name' => option('site_title', ''), 'publisher' => ['@id' => $base . '/#iglesia'], 'inLanguage' => locale()]];
+
+        // Eventos: Google puede mostrarlos con fecha y lugar en los resultados
+        if ($this->post && ($this->post['post_type'] ?? '') === 'evento' && preg_match('/^\d{4}-\d{2}-\d{2}$/', (string) ($this->post['fecha'] ?? ''))) {
+            $p = $this->post;
+            $at = fn (string $time) => date('c', strtotime($p['fecha'] . ($time !== '' ? ' ' . $time : '')));
+            $place = trim((string) ($p['lugar'] ?? ''));
+
+            $graph[] = array_filter([
+                '@type' => 'Event',
+                'name' => $p['title'] ?? '',
+                'description' => $this->description,
+                'image' => $this->image,
+                'startDate' => $at((string) ($p['hora_inicio'] ?? '')),
+                'endDate' => !empty($p['hora_fin']) ? $at((string) $p['hora_fin']) : null,
+                'eventStatus' => 'https://schema.org/EventScheduled',
+                'eventAttendanceMode' => 'https://schema.org/OfflineEventAttendanceMode',
+                'location' => [
+                    '@type' => 'Place',
+                    'name' => $place ?: option('site_title', ''),
+                    'address' => ['@type' => 'PostalAddress', 'streetAddress' => option('address', ''), 'addressCountry' => 'PA'],
+                ],
+                'organizer' => ['@id' => $base . '/#iglesia'],
+                'isAccessibleForFree' => true,
+                'url' => $this->canonical,
+            ]);
+        }
 
         if ($this->type === 'article' && $this->post) {
             $graph[] = array_filter([

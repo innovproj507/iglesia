@@ -32,9 +32,9 @@ $mapsUrl = maps_url();
     <div class="absolute inset-0 -z-10 bg-gradient-to-b from-brand-950/80 via-brand-950/60 to-brand-950/90"></div>
 
     <div class="container-site relative flex min-h-[min(86vh,880px)] flex-col items-center justify-center py-28 text-center">
-        <span class="mb-8 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] backdrop-blur">
-            <span class="h-1.5 w-1.5 rounded-full bg-earth-400"></span> <?= $this->e($siteTitle ?? '') ?>
-        </span>
+        <h1 class="mb-8 inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-1.5 text-xs font-semibold uppercase tracking-[0.2em] backdrop-blur">
+            <span class="h-1.5 w-1.5 rounded-full bg-earth-400" aria-hidden="true"></span> <?= $this->e($siteTitle ?? '') ?>
+        </h1>
 
         <div class="relative grid w-full max-w-4xl">
             <?php foreach ($slides as $i => $slide): ?>

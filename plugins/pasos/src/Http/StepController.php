@@ -4,6 +4,7 @@ namespace Plugins\Pasos\Http;
 
 use Cms\Http\Request;
 use Cms\Http\Response;
+use Cms\Support\Throttle;
 use Plugins\Pasos\Pasos;
 
 class StepController
@@ -63,7 +64,8 @@ class StepController
             $errors['phone'] = __('Escribe un teléfono o WhatsApp válido.');
         }
 
-        if (!$errors && time() - (int) ($_SESSION['step_last'] ?? 0) < self::THROTTLE) {
+        // Por navegador (sesión) y por IP: máximo 8 solicitudes por hora entre todos los formularios públicos
+        if (!$errors && (time() - (int) ($_SESSION['step_last'] ?? 0) < self::THROTTLE || Throttle::tooMany('forms:' . Throttle::ip(), 8, 3600))) {
             $errors['form'] = __('Ya recibimos tu solicitud hace un momento. Espera unos segundos para enviar otra.');
         }
 
@@ -88,6 +90,7 @@ class StepController
         ]);
 
         $_SESSION['step_last'] = time();
+        Throttle::hit('forms:' . Throttle::ip(), 3600);
         $_SESSION[Pasos::SESSION_KEY] = ['type' => $type, 'ok' => $old['first_name']];
         $this->notify($form, $old);
 
